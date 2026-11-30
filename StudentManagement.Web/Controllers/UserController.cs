@@ -6,6 +6,7 @@ using StudentManagement.Application.Features.Users.Commands.ActivateUser;
 using StudentManagement.Application.Features.Users.Commands.ApproveUser;
 using StudentManagement.Application.Features.Users.Commands.CreateUser;
 using StudentManagement.Application.Features.Users.Commands.DeactivateUser;
+using StudentManagement.Application.Features.Users.Commands.ResetPassword;
 using StudentManagement.Application.Features.Users.Queries.GetUserById;
 using StudentManagement.Application.Features.Users.Queries.GetUsers;
 using StudentManagement.Application.Interfaces;
@@ -101,6 +102,20 @@ public class UserController : ControllerBase
         var command = new ActivateUserCommand(id);
 
         var result = await _mediator.Send(command, cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+    
+    [HttpPut("{id:int}/reset-password")]
+    public async Task<IActionResult> ResetPassword(int id, ResetPasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new ResetPasswordCommand(id, dto), cancellationToken);
 
         if (!result.Status)
         {
