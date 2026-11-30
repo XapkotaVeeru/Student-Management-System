@@ -3,14 +3,18 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.ReExam;
 using StudentManagement.Application.DTOs.Students;
+using StudentManagement.Application.Features.Promotions.Queries.GetMyPromotions;
 using StudentManagement.Application.Features.ReExams.Commands.ApplyReExam;
+using StudentManagement.Application.Features.ReExams.Queries.GetMyReExams;
 using StudentManagement.Application.Features.Students.Commands.ActivateStudent;
 using StudentManagement.Application.Features.Students.Commands.DeactivateStudent;
 using StudentManagement.Application.Features.Students.Commands.UpdateStudent;
 using StudentManagement.Application.Features.Students.Queries.GetMyProfile;
 using StudentManagement.Application.Features.Students.Queries.GetMyResults;
 using StudentManagement.Application.Features.Students.Queries.GetMySubjects;
+using StudentManagement.Application.Features.Students.Queries.GetStudentById;
 using StudentManagement.Application.Features.Students.Queries.GetStudents;
+using StudentManagement.Domain.Enums;
 
 namespace Student_Management_System.Controllers;
 
@@ -146,6 +150,50 @@ public class StudentController : ControllerBase
         var result = await _mediator.Send(
             new GetStudentsQuery(schoolClassId, isActive, search),
             cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [HttpGet("re-exams")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetMyReExams(ReExamStatus? status, int? page, int? pageSize,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetMyReExamsQuery(status, page, pageSize), cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("promotions")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetMyPromotions(int? page, int? pageSize,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetMyPromotionsQuery(page, pageSize), cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetStudentById(int id, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetStudentByIdQuery(id), cancellationToken);
+
+        if (!result.Status)
+        {
+            return NotFound(result);
+        }
 
         return Ok(result);
     }
