@@ -1,6 +1,8 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Auth;
+using StudentManagement.Application.Features.Authentication.Commands.ChangePassword;
 using StudentManagement.Application.Features.Authentication.Commands.Register;
 using StudentManagement.Application.Features.Authentication.Commands.Login;
 using StudentManagement.Application.Features.Authentication.Commands.Logout;
@@ -73,6 +75,20 @@ public class AuthController : ControllerBase
         {
             return BadRequest(result);
         }
+        return Ok(result);
+    }
+    
+    [HttpPut("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(ChangePasswordDto dto, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new ChangePasswordCommand(dto), cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
         return Ok(result);
     }
 }
