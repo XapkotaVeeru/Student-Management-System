@@ -5,6 +5,7 @@ using StudentManagement.Application.DTOs.Exams;
 using StudentManagement.Application.Features.Exams.Commands.CreateExam;
 using StudentManagement.Application.Features.Exams.Commands.SetExamActive;
 using StudentManagement.Application.Features.Exams.Commands.UpdateExam;
+using StudentManagement.Application.Features.Exams.Queries.GetExamById;
 using StudentManagement.Application.Features.Exams.Queries.GetExams;
 
 namespace Student_Management_System.Controllers;
@@ -88,6 +89,20 @@ public class ExamController : ControllerBase
         if (!result.Status)
         {
             return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+    
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetExamById(int id, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetExamByIdQuery(id), cancellationToken);
+
+        if (!result.Status)
+        {
+            return NotFound(result);
         }
 
         return Ok(result);
