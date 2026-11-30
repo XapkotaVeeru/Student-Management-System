@@ -6,14 +6,19 @@ using StudentManagement.Application.DTOs.Teachers;
 using StudentManagement.Application.Features.Marks.Commands.EnterMark;
 using StudentManagement.Application.Features.Marks.Commands.SubmitMark;
 using StudentManagement.Application.Features.Marks.Commands.UpdateMark;
+using StudentManagement.Application.Features.Marks.Queries.GetTeacherMarks;
 using StudentManagement.Application.Features.ReExams.Commands.EnterReExamMark;
+using StudentManagement.Application.Features.ReExams.Queries.GetTeacherReExams;
 using StudentManagement.Application.Features.Teachers.Commands.ActivateTeacher;
 using StudentManagement.Application.Features.Teachers.Commands.DeactivateTeacher;
 using StudentManagement.Application.Features.Teachers.Commands.UpdateTeacher;
+using StudentManagement.Application.Features.Teachers.Queries.GetClassStudents;
 using StudentManagement.Application.Features.Teachers.Queries.GetMyClasses;
 using StudentManagement.Application.Features.Teachers.Queries.GetMyProfile;
 using StudentManagement.Application.Features.Teachers.Queries.GetMySubjects;
+using StudentManagement.Application.Features.Teachers.Queries.GetTeacherById;
 using StudentManagement.Application.Features.Teachers.Queries.GetTeachers;
+using StudentManagement.Domain.Enums;
 
 namespace Student_Management_System.Controllers;
 
@@ -203,6 +208,67 @@ public class TeacherController : ControllerBase
         {
             return BadRequest(result);
         }
+        return Ok(result);
+    }
+    
+    [HttpGet("classes/{classId:int}/students")]
+    [Authorize(Roles = "Teacher")]
+    public async Task<IActionResult> GetClassStudents(int classId, string? search, int? page, int? pageSize,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetClassStudentsQuery(classId, search, page, pageSize),
+            cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("re-exams")]
+    [Authorize(Roles = "Teacher")]
+    public async Task<IActionResult> GetApprovedReExams(int? page, int? pageSize,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetTeacherReExamsQuery(page, pageSize), cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("marks")]
+    [Authorize(Roles = "Teacher")]
+    public async Task<IActionResult> GetMyMarks(int? examId, MarkStatus? status, bool? isReExam,
+        int? page, int? pageSize, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetTeacherMarksQuery(examId, status, isReExam, page, pageSize),
+            cancellationToken);
+
+        if (!result.Status)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetTeacherById(int id, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetTeacherByIdQuery(id), cancellationToken);
+
+        if (!result.Status)
+        {
+            return NotFound(result);
+        }
+
         return Ok(result);
     }
 }
