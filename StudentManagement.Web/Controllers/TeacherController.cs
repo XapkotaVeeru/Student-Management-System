@@ -190,9 +190,11 @@ public class TeacherController : ControllerBase
     public async Task<IActionResult> GetTeachers(
         [FromQuery] bool? isActive,
         [FromQuery] string? search,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetTeachersQuery(isActive, search),
+        var result = await _mediator.Send(new GetTeachersQuery(isActive, search, page, pageSize),
             cancellationToken);
 
         return Ok(result);
