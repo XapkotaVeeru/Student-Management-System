@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using StudentManagement.Application.DTOs.Auth;
 using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.Interfaces;
 

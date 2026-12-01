@@ -1,5 +1,4 @@
-using StudentManagement.Application.DTOs.Common;
-using StudentManagement.Application.DTOs.Exams;
+using StudentManagement.Application.DTOs.Common; 
 using StudentManagement.Application.DTOs.ReExam;
 
 namespace StudentManagement.Application.Interfaces;

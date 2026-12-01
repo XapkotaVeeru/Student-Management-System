@@ -9,7 +9,6 @@ using StudentManagement.Application.Features.Users.Commands.DeactivateUser;
 using StudentManagement.Application.Features.Users.Commands.ResetPassword;
 using StudentManagement.Application.Features.Users.Queries.GetUserById;
 using StudentManagement.Application.Features.Users.Queries.GetUsers;
-using StudentManagement.Application.Interfaces;
 using StudentManagement.Domain.Enums;
 
 namespace Student_Management_System.Controllers;

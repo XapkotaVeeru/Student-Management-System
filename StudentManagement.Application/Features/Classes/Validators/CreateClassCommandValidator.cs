@@ -1,4 +1,3 @@
-using System.Data;
 using FluentValidation;
 using StudentManagement.Application.Features.Classes.Commands.CreateClass;
 

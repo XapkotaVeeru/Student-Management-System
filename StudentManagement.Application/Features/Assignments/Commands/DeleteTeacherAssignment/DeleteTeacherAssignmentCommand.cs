@@ -1,5 +1,4 @@
 using MediatR;
-using StudentManagement.Application.DTOs.Classes;
 using StudentManagement.Application.DTOs.Common;
 
 namespace StudentManagement.Application.Features.Assignments.Commands.DeleteTeacherAssignment;

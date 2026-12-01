@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.Marks;
-using StudentManagement.Application.Features.Marks.Queries.GetMarks;
 using StudentManagement.Application.Interfaces;
 using StudentManagement.Domain.Enums;
 
