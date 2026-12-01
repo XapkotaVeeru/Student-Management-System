@@ -145,10 +145,12 @@ public class StudentController : ControllerBase
         [FromQuery] int? schoolClassId,
         [FromQuery] bool? isActive,
         [FromQuery] string? search,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(
-            new GetStudentsQuery(schoolClassId, isActive, search),
+            new GetStudentsQuery(schoolClassId, isActive, search, page, pageSize),
             cancellationToken);
 
         return Ok(result);

@@ -1,12 +1,13 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.Students;
+using StudentManagement.Application.Features.Common;
 using StudentManagement.Application.Interfaces;
 
 namespace StudentManagement.Application.Features.Students.Queries.GetStudents;
 
 public class GetStudentsQueryHandler
-    : IRequestHandler<GetStudentsQuery, List<StudentResponseDto>>
+    : IRequestHandler<GetStudentsQuery, ResponseDto<PagedResult<StudentResponseDto>>>
 {
     private readonly IApplicationDbContext _context;
 
@@ -15,7 +16,7 @@ public class GetStudentsQueryHandler
         _context = context;
     }
 
-    public async Task<List<StudentResponseDto>> Handle(
+    public async Task<ResponseDto<PagedResult<StudentResponseDto>>> Handle(
         GetStudentsQuery request,
         CancellationToken cancellationToken)
     {
@@ -37,12 +38,15 @@ public class GetStudentsQueryHandler
 
             query = query.Where(x =>
                 x.FirstName.ToLower().Contains(term) ||
-                x.LastName.ToLower().Contains(term));
+                x.LastName.ToLower().Contains(term) ||
+                x.StudentNumber.ToLower().Contains(term) ||
+                x.Email.ToLower().Contains(term));
         }
 
-        return await query
+        var result = await query
             .OrderBy(x => x.FirstName)
             .ThenBy(x => x.LastName)
+            .ThenBy(x => x.Id)
             .Select(x => new StudentResponseDto
             {
                 Id = x.Id,
@@ -59,6 +63,13 @@ public class GetStudentsQueryHandler
                 EnrollmentDate = x.EnrollmentDate,
                 IsActive = x.IsActive
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
+
+        return new ResponseDto<PagedResult<StudentResponseDto>>
+        {
+            Status = true,
+            Message = "Students retrieved successfully",
+            Data = result
+        };
     }
 }
