@@ -1,11 +1,12 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.Marks;
+using StudentManagement.Application.Features.Common;
 using StudentManagement.Application.Interfaces;
 
 namespace StudentManagement.Application.Features.Marks.Queries.GetMarks;
 
-public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, List<MarkResponseDto>>
+public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, ResponseDto<PagedResult<MarkResponseDto>>>
 {
     private readonly IApplicationDbContext _context;
 
@@ -14,7 +15,7 @@ public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, List<MarkResp
         _context = context;
     }
 
-    public async Task<List<MarkResponseDto>> Handle(
+    public async Task<ResponseDto<PagedResult<MarkResponseDto>>> Handle(
         GetMarksQuery request,
         CancellationToken cancellationToken)
     {
@@ -35,8 +36,19 @@ public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, List<MarkResp
             query = query.Where(x => x.IsReExam == request.IsReExam.Value);
         }
 
-        return await query
+        if (request.StudentId.HasValue)
+        {
+            query = query.Where(x => x.StudentId == request.StudentId.Value);
+        }
+
+        if (request.SubjectId.HasValue)
+        {
+            query = query.Where(x => x.SubjectId == request.SubjectId.Value);
+        }
+
+        var result = await query
             .OrderByDescending(x => x.UpdatedOn)
+            .ThenByDescending(x => x.Id)
             .Select(x => new MarkResponseDto
             {
                 Id = x.Id,
@@ -51,6 +63,13 @@ public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, List<MarkResp
                 IsReExam = x.IsReExam,
                 IsPublished = x.IsPublished
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
+
+        return new ResponseDto<PagedResult<MarkResponseDto>>
+        {
+            Status = true,
+            Message = "Marks retrieved successfully",
+            Data = result
+        };
     }
 }

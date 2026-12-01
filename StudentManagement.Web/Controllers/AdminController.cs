@@ -93,10 +93,14 @@ public class AdminController : ControllerBase
         [FromQuery] MarkStatus? status,
         [FromQuery] int? examId,
         [FromQuery] bool? isReExam,
+        [FromQuery] int? studentId,
+        [FromQuery] int? subjectId,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(
-            new GetMarksQuery(status, examId, isReExam),
+            new GetMarksQuery(status, examId, isReExam, studentId, subjectId, page, pageSize),
             cancellationToken);
 
         return Ok(result);
