@@ -40,10 +40,10 @@ public class ExamController : ControllerBase
     
     [HttpGet]
     [Authorize(Roles = "Admin,Teacher,Student")]
-    public async Task<IActionResult> GetExams(
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetExams(int? schoolClassId, bool? isPublished, string? search,
+        int? page, int? pageSize, CancellationToken cancellationToken)
     {
-        var query = new GetExamsQuery();
+        var query = new GetExamsQuery(schoolClassId, isPublished, search, page, pageSize);
 
         var result = await _mediator.Send(query, cancellationToken);
 
