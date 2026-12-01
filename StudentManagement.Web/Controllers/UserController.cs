@@ -10,6 +10,7 @@ using StudentManagement.Application.Features.Users.Commands.ResetPassword;
 using StudentManagement.Application.Features.Users.Queries.GetUserById;
 using StudentManagement.Application.Features.Users.Queries.GetUsers;
 using StudentManagement.Application.Interfaces;
+using StudentManagement.Domain.Enums;
 
 namespace Student_Management_System.Controllers;
 
@@ -39,11 +40,11 @@ public class UserController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetUsers(UserRole? role, bool? isActive, string? search,
+        int? page, int? pageSize, CancellationToken cancellationToken)
     {
-        var query = new GetUsersQuery();
-
-        var result = await _mediator.Send(query, cancellationToken);
+        var result = await _mediator.Send(new GetUsersQuery(role, isActive, search, page, pageSize),
+            cancellationToken);
 
         if (!result.Status)
         {
