@@ -40,9 +40,10 @@ public class ClassController : ControllerBase
     
     [HttpGet]
     public async Task<IActionResult> GetClasses(
+        bool? isActive, string? search, int? page, int? pageSize,
         CancellationToken cancellationToken)
     {
-        var query = new GetClassesQuery();
+        var query = new GetClassesQuery(isActive, search, page, pageSize);
 
         var result = await _mediator.Send(query, cancellationToken);
 
