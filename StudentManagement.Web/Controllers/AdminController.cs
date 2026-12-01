@@ -111,9 +111,13 @@ public class AdminController : ControllerBase
         [FromQuery] ReExamStatus? status,
         [FromQuery] int? examId,
         [FromQuery] int? studentId,
+        [FromQuery] int? subjectId,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetReExamApplicationsQuery(status, examId, studentId),
+        var result = await _mediator.Send(
+            new GetReExamApplicationsQuery(status, examId, studentId, subjectId, page, pageSize),
             cancellationToken);
 
         return Ok(result);

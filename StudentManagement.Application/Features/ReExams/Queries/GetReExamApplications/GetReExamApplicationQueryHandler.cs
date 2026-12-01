@@ -1,12 +1,13 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.ReExam;
+using StudentManagement.Application.Features.Common;
 using StudentManagement.Application.Interfaces;
 
 namespace StudentManagement.Application.Features.ReExams.Queries.GetReExamApplications;
 
-public class GetReExamApplicationsQueryHandler 
-    : IRequestHandler<GetReExamApplicationsQuery, List<ReExamResponseDto>>
+public class GetReExamApplicationsQueryHandler
+    : IRequestHandler<GetReExamApplicationsQuery, ResponseDto<PagedResult<ReExamResponseDto>>>
 {
     private readonly IApplicationDbContext _context;
 
@@ -15,7 +16,7 @@ public class GetReExamApplicationsQueryHandler
         _context = context;
     }
 
-    public async Task<List<ReExamResponseDto>> Handle(
+    public async Task<ResponseDto<PagedResult<ReExamResponseDto>>> Handle(
         GetReExamApplicationsQuery request,
         CancellationToken cancellationToken)
     {
@@ -36,8 +37,14 @@ public class GetReExamApplicationsQueryHandler
             query = query.Where(x => x.StudentId == request.StudentId.Value);
         }
 
-        return await query
+        if (request.SubjectId.HasValue)
+        {
+            query = query.Where(x => x.SubjectId == request.SubjectId.Value);
+        }
+
+        var result = await query
             .OrderByDescending(x => x.AppliedAt)
+            .ThenByDescending(x => x.Id)
             .Select(x => new ReExamResponseDto
             {
                 Id = x.Id,
@@ -51,6 +58,13 @@ public class GetReExamApplicationsQueryHandler
                 ReviewedByUserId = x.ReviewedByUserId,
                 Comment = x.Comment
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
+
+        return new ResponseDto<PagedResult<ReExamResponseDto>>
+        {
+            Status = true,
+            Message = "Re-exam applications retrieved successfully",
+            Data = result
+        };
     }
 }
