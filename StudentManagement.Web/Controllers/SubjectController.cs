@@ -39,9 +39,10 @@ public class SubjectController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetSubjects(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSubjects(bool? isActive, string? search, int? page, int? pageSize,
+        CancellationToken cancellationToken)
     {
-        var query = new GetSubjectsQuery();
+        var query = new GetSubjectsQuery(isActive, search, page, pageSize);
 
         var result = await _mediator.Send(query, cancellationToken);
 
