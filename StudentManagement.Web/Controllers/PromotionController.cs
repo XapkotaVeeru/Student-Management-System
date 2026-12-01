@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Promotions;
 using StudentManagement.Application.Features.Promotions.Commands.PromoteStudent;
 using StudentManagement.Application.Features.Promotions.Queries.GetPromotions;
+using StudentManagement.Domain.Enums;
 
 namespace Student_Management_System.Controllers;
 
@@ -36,10 +37,11 @@ public class PromotionController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetPromotions([FromQuery] int? studentId, 
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetPromotions([FromQuery] int? studentId, [FromQuery] PromotionStatus? status,
+        [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetPromotionsQuery(studentId), cancellationToken);
+        var result = await _mediator.Send(new GetPromotionsQuery(studentId, status, page, pageSize),
+            cancellationToken);
 
         return Ok(result);
     }
