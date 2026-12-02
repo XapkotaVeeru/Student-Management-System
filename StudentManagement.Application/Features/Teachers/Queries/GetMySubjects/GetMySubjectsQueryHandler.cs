@@ -1,12 +1,13 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.Teachers;
 using StudentManagement.Application.Interfaces;
 
 namespace StudentManagement.Application.Features.Teachers.Queries.GetMySubjects;
 
 public class GetMySubjectsQueryHandler
-    : IRequestHandler<GetMySubjectsQuery, List<TeacherSubjectResponseDto>>
+    : IRequestHandler<GetMySubjectsQuery, ResponseDto<IEnumerable<TeacherSubjectResponseDto>>>
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
@@ -17,24 +18,24 @@ public class GetMySubjectsQueryHandler
         _currentUserService = currentUserService;
     }
 
-    public async Task<List<TeacherSubjectResponseDto>> Handle(GetMySubjectsQuery request, 
+    public async Task<ResponseDto<IEnumerable<TeacherSubjectResponseDto>>> Handle(GetMySubjectsQuery request,
         CancellationToken cancellationToken)
     {
         var userId = _currentUserService.UserId;
 
         if (!userId.HasValue)
         {
-            return new List<TeacherSubjectResponseDto>();
+            return Success(new List<TeacherSubjectResponseDto>());
         }
-        
+
         var teacher = await _context.Teachers.FirstOrDefaultAsync(
                 x => x.UserId == userId.Value, cancellationToken);
 
         if (teacher == null || !teacher.IsActive)
         {
-            return new List<TeacherSubjectResponseDto>();
+            return Success(new List<TeacherSubjectResponseDto>());
         }
-        
+
         var subjects = await _context.TeacherAssignments
             .Where(x => x.TeacherId == teacher.Id)
             .Join(
@@ -50,6 +51,16 @@ public class GetMySubjectsQueryHandler
             .Distinct()
             .ToListAsync(cancellationToken);
 
-        return subjects;
+        return Success(subjects);
+    }
+
+    private static ResponseDto<IEnumerable<TeacherSubjectResponseDto>> Success(List<TeacherSubjectResponseDto> items)
+    {
+        return new ResponseDto<IEnumerable<TeacherSubjectResponseDto>>
+        {
+            Status = true,
+            Message = "Subjects retrieved successfully",
+            Data = items
+        };
     }
 }
