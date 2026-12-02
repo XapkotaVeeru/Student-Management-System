@@ -34,7 +34,7 @@ public class AssignmentController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -75,7 +75,7 @@ public class AssignmentController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -98,7 +98,7 @@ public class AssignmentController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);

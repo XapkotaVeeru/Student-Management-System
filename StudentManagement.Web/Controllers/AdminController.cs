@@ -37,7 +37,7 @@ public class AdminController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         
         return Ok(result);
@@ -52,7 +52,7 @@ public class AdminController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         
         return Ok(result);
@@ -67,7 +67,7 @@ public class AdminController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         
         return Ok(result);
@@ -82,7 +82,7 @@ public class AdminController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         
         return Ok(result);

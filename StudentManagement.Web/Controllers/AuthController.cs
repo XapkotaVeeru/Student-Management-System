@@ -29,7 +29,7 @@ public class AuthController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok();
@@ -44,7 +44,7 @@ public class AuthController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         return Ok(result);
     }
@@ -58,7 +58,7 @@ public class AuthController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         
         return Ok(result);
@@ -73,7 +73,7 @@ public class AuthController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         return Ok(result);
     }
@@ -86,7 +86,7 @@ public class AuthController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);

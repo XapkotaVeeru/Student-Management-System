@@ -49,7 +49,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -70,7 +70,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -95,7 +95,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -112,7 +112,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -165,7 +165,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -179,7 +179,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -208,7 +208,7 @@ public class TeacherController : ControllerBase
             cancellationToken);
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
         return Ok(result);
     }
@@ -223,7 +223,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -238,7 +238,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
@@ -254,7 +254,7 @@ public class TeacherController : ControllerBase
 
         if (!result.Status)
         {
-            return BadRequest(result);
+            return this.ToErrorResult(result);
         }
 
         return Ok(result);
