@@ -159,6 +159,7 @@ public class EnterReExamMarkCommandHandler : IRequestHandler<EnterReExamMarkComm
             {
                 Status = false,
                 Message = "Teacher is not assigned to this class and subject",
+                ErrorType = ResponseErrorType.Forbidden,
                 Data = null
             };
         }

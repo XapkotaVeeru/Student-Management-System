@@ -76,6 +76,7 @@ public class SubmitMarkCommandHandler
             {
                 Status = false,
                 Message = "You can only submit marks entered by you",
+                ErrorType = ResponseErrorType.Forbidden,
                 Data = null
             };
         }

@@ -40,6 +40,7 @@ public class UpdateStudentCommandHandler
             {
                 Status = false,
                 Message = "You are not allowed to update student profiles",
+                ErrorType = ResponseErrorType.Forbidden,
                 Data = false
             };
         }
@@ -51,6 +52,7 @@ public class UpdateStudentCommandHandler
             {
                 Status = false,
                 Message = "You can only update your own profile",
+                ErrorType = ResponseErrorType.Forbidden,
                 Data = false
             };
         }

@@ -25,6 +25,7 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, Respons
             {
                 Status = false,
                 Message = "User not found",
+                ErrorType = ResponseErrorType.NotFound,
                 Data = null
             };
         }
