@@ -7,13 +7,13 @@ using StudentManagement.Application.Services;
 
 namespace StudentManagement.Application.Features.Authentication.Commands.Login;
 
-public class LoginCommandHandler :IRequestHandler<LoginCommand ,ResponseDto<LoginResponseDto>>
+public class LoginCommandHandler : IRequestHandler<LoginCommand, ResponseDto<LoginResponseDto>>
 {
     private readonly IApplicationDbContext _context;
     private readonly PasswordService _passwordService;
     private readonly IJwtService _jwtService;
-    
-    public LoginCommandHandler(IApplicationDbContext context, PasswordService passwordService, 
+
+    public LoginCommandHandler(IApplicationDbContext context, PasswordService passwordService,
         IJwtService jwtService)
     {
         _context = context;
@@ -26,49 +26,52 @@ public class LoginCommandHandler :IRequestHandler<LoginCommand ,ResponseDto<Logi
     {
         var dto = request.Request;
 
-        var user = await _context.Users.FirstOrDefaultAsync(x => x.Username == dto.Username, cancellationToken: cancellationToken);
+        var user = await _context.Users.FirstOrDefaultAsync(x => x.Username == dto.Username,
+            cancellationToken: cancellationToken);
 
         if (user == null)
         {
-            return new ResponseDto<LoginResponseDto>
-            {
-                Status = false,
-                Message = "User not found",
-                Data = null
-            };
+            _passwordService.HashPassword(dto.Password);
+
+            return InvalidCredentials();
         }
 
+        if (!_passwordService.VerifyHashedPassword(user.PasswordHash, dto.Password))
+        {
+            return InvalidCredentials();
+        }
+        
         if (!user.IsActive)
         {
             return new ResponseDto<LoginResponseDto>
             {
                 Status = false,
-                Message = "User is not active",
-                Data = null
-            };
-        }
-
-        var passwordValid = _passwordService.VerifyHashedPassword(user.PasswordHash, dto.Password);
-
-        if (!passwordValid)
-        {
-            return new ResponseDto<LoginResponseDto>
-            {
-                Status = false,
-                Message = "Invalid password",
+                Message = "Your account is not active. If you have just registered, please wait for an administrator to approve it.",
+                ErrorType = ResponseErrorType.Forbidden,
                 Data = null
             };
         }
 
         var token = await _jwtService.GenerateTokenAsync(user);
-        
+
         await _context.SaveChangesAsync(cancellationToken);
-        
+
         return new ResponseDto<LoginResponseDto>
         {
             Status = true,
             Message = "Login successful",
             Data = token
+        };
+    }
+
+    private static ResponseDto<LoginResponseDto> InvalidCredentials()
+    {
+        return new ResponseDto<LoginResponseDto>
+        {
+            Status = false,
+            Message = "Invalid username or password",
+            ErrorType = ResponseErrorType.Unauthorized,
+            Data = null
         };
     }
 }

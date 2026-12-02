@@ -29,6 +29,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
             {
                 Status = false,
                 Message = "Refresh token not found",
+                ErrorType = ResponseErrorType.Unauthorized,
                 Data = null
             };
         }
@@ -39,6 +40,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
             {
                 Status = false,
                 Message = "Refresh token revoked",
+                ErrorType = ResponseErrorType.Unauthorized,
                 Data = null
             };
         }
@@ -53,6 +55,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
             {
                 Status = false,
                 Message = "Refresh token has expired",
+                ErrorType = ResponseErrorType.Unauthorized,
                 Data = null
             };
         }
@@ -66,6 +69,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
             {
                 Status = false,
                 Message = "User not found",
+                ErrorType = ResponseErrorType.Unauthorized,
                 Data = null
             };
         }
@@ -76,6 +80,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
             {
                 Status = false,
                 Message = "User is not active",
+                ErrorType = ResponseErrorType.Unauthorized,
                 Data = null
             };
         }
@@ -90,6 +95,7 @@ public class RefreshTokenCommandHandler :IRequestHandler<RefreshTokenCommand, Re
         {
             Status = true,
             Message = "Refresh token has been refreshed",
+            ErrorType = ResponseErrorType.Unauthorized,
             Data = newToken
         };
 
