@@ -1,6 +1,7 @@
 import type { Role } from "./types";
 
-const CLAIM = "http://schemas.microsoft.com/ws/2008/06/identity/claims/";
+const MS = "http://schemas.microsoft.com/ws/2008/06/identity/claims/";
+const SOAP = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/";
 
 export interface CurrentUser {
     id: number;
@@ -20,19 +21,22 @@ function decodePayload(token: string): Record<string, unknown> | null {
     }
 }
 
-// ASP.NET may write the claim as "role" or as the long URL; accept either.
-function readClaim(payload: Record<string, unknown>, short: string, long: string) {
-    const value = payload[short] ?? payload[CLAIM + long];
-    return typeof value === "string" ? value : null;
+// ASP.NET writes these claims under long URLs. The short names are accepted too.
+function readClaim(payload: Record<string, unknown>, names: string[]): string | null {
+    for (const name of names) {
+        const value = payload[name];
+        if (typeof value === "string") return value;
+    }
+    return null;
 }
 
 export function getUserFromToken(token: string): CurrentUser | null {
     const payload = decodePayload(token);
     if (!payload) return null;
 
-    const id = readClaim(payload, "nameid", "nameidentifier");
-    const username = readClaim(payload, "unique_name", "name");
-    const role = readClaim(payload, "role", "role");
+    const id = readClaim(payload, ["nameid", SOAP + "nameidentifier", MS + "nameidentifier"]);
+    const username = readClaim(payload, ["unique_name", SOAP + "name", MS + "name"]);
+    const role = readClaim(payload, ["role", MS + "role"]);
 
     if (!id || !username || !role) return null;
 
