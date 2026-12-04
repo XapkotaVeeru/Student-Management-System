@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { ClassesPage } from "./admin/ClassesPage";
+import { SetupPage } from "./admin/SetupPage";
 import { StudentsPage } from "./admin/StudentsPage";
+import { SubjectsPage } from "./admin/SubjectsPage";
 import { TeachersPage } from "./admin/TeachersPage";
 import { UsersPage } from "./admin/UsersPage";
 
@@ -10,4 +13,7 @@ export const pages: Record<string, ReactNode> = {
     "/admin/users": <UsersPage />,
     "/admin/students": <StudentsPage />,
     "/admin/teachers": <TeachersPage />,
+    "/admin/classes": <ClassesPage />,
+    "/admin/subjects": <SubjectsPage />,
+    "/admin/setup": <SetupPage />,
 };
