@@ -12,6 +12,7 @@ public static class ControllerResultExtensions
             ResponseErrorType.NotFound => controller.NotFound(result),
             ResponseErrorType.Forbidden => controller.StatusCode(StatusCodes.Status403Forbidden, result),
             ResponseErrorType.Unauthorized => controller.Unauthorized(result),
+            _ => controller.BadRequest(result),
         };
     }
 }
