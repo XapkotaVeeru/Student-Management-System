@@ -7,6 +7,11 @@ export function useActiveSubjects(enabled = true) {
     return usePaged<SubjectDto>("/subject", { isActive: true, pageSize: 100 }, enabled);
 }
 
+// Every subject (active or not), to show names for ids (admin only).
+export function useAllSubjects(enabled = true) {
+    return usePaged<SubjectDto>("/subject", { pageSize: 100 }, enabled);
+}
+
 export function subjectLabel(subject: SubjectDto): string {
     return `${subject.name} (${subject.subjectCode})`;
 }
