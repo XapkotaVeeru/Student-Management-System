@@ -10,6 +10,12 @@ import { StudentsPage } from "./admin/StudentsPage";
 import { SubjectsPage } from "./admin/SubjectsPage";
 import { TeachersPage } from "./admin/TeachersPage";
 import { UsersPage } from "./admin/UsersPage";
+import { ClassStudentsPage } from "./teacher/ClassStudentsPage";
+import { EnterMarksPage } from "./teacher/EnterMarksPage";
+import { MyMarksPage } from "./teacher/MyMarksPage";
+import { TeacherDashboardPage } from "./teacher/TeacherDashboardPage";
+import { TeacherProfilePage } from "./teacher/TeacherProfilePage";
+import { TeacherReExamsPage } from "./teacher/TeacherReExamsPage";
 
 // Maps a route (for example "/admin/classes") to its screen.
 // Any route that is not listed here shows the "coming next" placeholder.
@@ -26,4 +32,10 @@ export const pages: Record<string, ReactNode> = {
     "/admin/marks": <MarksReviewPage />,
     "/admin/re-exams": <ReExamsPage />,
     "/admin/promotions": <PromotionsPage />,
+    "/teacher": <TeacherDashboardPage />,
+    "/teacher/students": <ClassStudentsPage />,
+    "/teacher/enter-marks": <EnterMarksPage />,
+    "/teacher/marks": <MyMarksPage />,
+    "/teacher/re-exams": <TeacherReExamsPage />,
+    "/teacher/profile": <TeacherProfilePage />,
 };
