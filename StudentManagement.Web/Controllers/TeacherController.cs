@@ -137,9 +137,9 @@ public class TeacherController : ControllerBase
     
     [HttpGet("subjects")]
     [Authorize(Roles = "Teacher")]
-    public async Task<IActionResult> GetMySubjects(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetMySubjects([FromQuery] int? classId, CancellationToken cancellationToken)
     {
-        var query = new GetMySubjectsQuery();
+        var query = new GetMySubjectsQuery { ClassId = classId };
 
         var result = await _mediator.Send(query, cancellationToken);
 

@@ -1,0 +1,12 @@
+@@ -12,6 +12,10 @@
+             ResponseErrorType.NotFound => controller.NotFound(result),
+             ResponseErrorType.Forbidden => controller.StatusCode(StatusCodes.Status403Forbidden, result),
+             ResponseErrorType.Unauthorized => controller.Unauthorized(result),
++            // "None" is what most handlers use for ordinary failures (wrong current password,
++            // duplicate username, class still has students...). Without this arm the switch threw
++            // and the client only saw "Something went wrong on the server".
++            _ => controller.BadRequest(result),
+         };
+     }
+ }
+\ No newline at end of line
