@@ -22,16 +22,16 @@ interface ToggleActiveButtonProps {
 }
 
 export function ToggleActiveButton({
-                                       path,
-                                       id,
-                                       active,
-                                       noun,
-                                       name,
-                                       invalidate,
-                                       deactivateHint,
-                                       disabled,
-                                       title,
-                                   }: ToggleActiveButtonProps) {
+    path,
+    id,
+    active,
+    noun,
+    name,
+    invalidate,
+    deactivateHint,
+    disabled,
+    title,
+}: ToggleActiveButtonProps) {
     const [open, setOpen] = useState(false);
 
     const verb = active ? "deactivate" : "activate";

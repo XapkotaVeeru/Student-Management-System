@@ -78,8 +78,8 @@ export function StudentEditModal({ student, mode, onClose }: StudentEditModalPro
             dateOfBirth === originalDob
                 ? undefined
                 : dateOfBirth === ""
-                    ? "Date of birth cannot be removed"
-                    : dateOfBirthError(dateOfBirth),
+                  ? "Date of birth cannot be removed"
+                  : dateOfBirthError(dateOfBirth),
         phone: maxLengthError(phone, "Phone number", 50),
         address: maxLengthError(address, "Address", 150),
         admissionNumber: isAdmin ? maxLengthError(admissionNumber, "Admission number", 50) : undefined,

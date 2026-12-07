@@ -10,6 +10,12 @@ import { StudentsPage } from "./admin/StudentsPage";
 import { SubjectsPage } from "./admin/SubjectsPage";
 import { TeachersPage } from "./admin/TeachersPage";
 import { UsersPage } from "./admin/UsersPage";
+import { MySubjectsPage } from "./student/MySubjectsPage";
+import { ResultsPage } from "./student/ResultsPage";
+import { StudentExamsPage } from "./student/StudentExamsPage";
+import { StudentProfilePage } from "./student/StudentProfilePage";
+import { StudentPromotionsPage } from "./student/StudentPromotionsPage";
+import { StudentReExamsPage } from "./student/StudentReExamsPage";
 import { ClassStudentsPage } from "./teacher/ClassStudentsPage";
 import { EnterMarksPage } from "./teacher/EnterMarksPage";
 import { MyMarksPage } from "./teacher/MyMarksPage";
@@ -19,7 +25,7 @@ import { TeacherReExamsPage } from "./teacher/TeacherReExamsPage";
 
 // Maps a route (for example "/admin/classes") to its screen.
 // Any route that is not listed here shows the "coming next" placeholder.
-// Each new screen we build gets one line added below.
+// Every screen of the app is now registered.
 export const pages: Record<string, ReactNode> = {
     "/admin": <AdminDashboardPage />,
     "/admin/users": <UsersPage />,
@@ -38,4 +44,10 @@ export const pages: Record<string, ReactNode> = {
     "/teacher/marks": <MyMarksPage />,
     "/teacher/re-exams": <TeacherReExamsPage />,
     "/teacher/profile": <TeacherProfilePage />,
+    "/student": <StudentProfilePage />,
+    "/student/subjects": <MySubjectsPage />,
+    "/student/results": <ResultsPage />,
+    "/student/exams": <StudentExamsPage />,
+    "/student/re-exams": <StudentReExamsPage />,
+    "/student/promotions": <StudentPromotionsPage />,
 };
