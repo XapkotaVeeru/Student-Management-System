@@ -42,3 +42,5 @@ Thumbs.db
 
 # Coverage
 coverage/
+.neon
+node_modules/
