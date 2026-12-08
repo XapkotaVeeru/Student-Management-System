@@ -50,6 +50,7 @@ public class GetTeachersQueryHandler
                 LastName = x.LastName,
                 Email = x.Email,
                 PhoneNumber = x.PhoneNumber,
+                Gender = x.Gender,
                 IsActive = x.IsActive
             })
             .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);

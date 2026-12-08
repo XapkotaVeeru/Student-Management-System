@@ -3,6 +3,7 @@ using StudentManagement.Application.DTOs.Common;
 using StudentManagement.Application.DTOs.Users;
 using StudentManagement.Application.Features.Common;
 using StudentManagement.Application.Interfaces;
+using StudentManagement.Domain.Enums;
 
 namespace StudentManagement.Application.Features.Users.Queries.GetUsers;
 
@@ -49,7 +50,10 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
                 IsActive = user.IsActive,
                 UserRole = user.UserRole,
                 CreatedAt = user.CreatedAt,
-                UpdatedAt = user.UpdatedAt
+                UpdatedAt = user.UpdatedAt,
+                HasProfile = user.UserRole == UserRole.Admin
+                             || _dbContext.Students.Any(student => student.UserId == user.Id)
+                             || _dbContext.Teachers.Any(teacher => teacher.UserId == user.Id)
             })
             .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
 

@@ -6,4 +6,6 @@ namespace StudentManagement.Application.Features.Teachers.Queries.GetMySubjects;
 
 public class GetMySubjectsQuery : IRequest<ResponseDto<IEnumerable<TeacherSubjectResponseDto>>>
 {
+    // Optional: only the subjects the teacher teaches in this class.
+    public int? ClassId { get; set; }
 }

@@ -14,4 +14,10 @@ public class ReExamResponseDto
     public DateTime? ReviewedAt { get; set; }
     public int? ReviewedByUserId { get; set; }
     public string Comment { get; set; } = string.Empty;
+
+    // Only filled in by the admin re-exam applications list.
+    public string StudentName { get; set; } = string.Empty;
+    public string StudentNumber { get; set; } = string.Empty;
+    public string ExamName { get; set; } = string.Empty;
+    public string SubjectName { get; set; } = string.Empty;
 }

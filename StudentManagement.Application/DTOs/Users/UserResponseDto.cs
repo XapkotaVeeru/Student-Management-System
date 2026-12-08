@@ -11,4 +11,7 @@ public class UserResponseDto
     public UserRole UserRole { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    // Only filled in by the users list. For a Student user, false means a registration that has not been approved yet.
+    public bool? HasProfile { get; set; }
 }

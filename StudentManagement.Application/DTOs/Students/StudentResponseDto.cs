@@ -15,6 +15,7 @@ public class StudentResponseDto
     public Gender? Gender { get; set; }
     public string Address { get; set; } = string.Empty;
     public int? SchoolClassId { get; set; }
+    public string? SchoolClassName { get; set; }
     public DateTime EnrollmentDate { get; set; }
     public bool IsActive { get; set; }
 }

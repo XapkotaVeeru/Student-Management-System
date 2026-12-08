@@ -58,6 +58,7 @@ public class GetMyTeacherProfileQueryHandler : IRequestHandler<GetMyTeacherProfi
                 LastName = teacher.LastName,
                 Email = teacher.Email,
                 PhoneNumber = teacher.PhoneNumber,
+                Gender = teacher.Gender,
                 IsActive = teacher.IsActive
             }
         };

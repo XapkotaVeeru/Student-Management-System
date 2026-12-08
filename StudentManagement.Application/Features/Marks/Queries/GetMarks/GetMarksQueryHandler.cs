@@ -61,7 +61,23 @@ public class GetMarksQueryHandler : IRequestHandler<GetMarksQuery, ResponseDto<P
                 UpdatedOn = x.UpdatedOn,
                 Status = x.Status,
                 IsReExam = x.IsReExam,
-                IsPublished = x.IsPublished
+                IsPublished = x.IsPublished,
+                StudentName = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.FirstName + " " + student.LastName)
+                    .FirstOrDefault() ?? "",
+                StudentNumber = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.StudentNumber)
+                    .FirstOrDefault() ?? "",
+                ExamName = _context.Exams
+                    .Where(exam => exam.Id == x.ExamId)
+                    .Select(exam => exam.Name)
+                    .FirstOrDefault() ?? "",
+                SubjectName = _context.Subjects
+                    .Where(subject => subject.Id == x.SubjectId)
+                    .Select(subject => subject.Name)
+                    .FirstOrDefault() ?? ""
             })
             .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
 

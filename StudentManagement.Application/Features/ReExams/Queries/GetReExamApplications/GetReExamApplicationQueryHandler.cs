@@ -56,7 +56,23 @@ public class GetReExamApplicationsQueryHandler
                 AppliedAt = x.AppliedAt,
                 ReviewedAt = x.ReviewedAt,
                 ReviewedByUserId = x.ReviewedByUserId,
-                Comment = x.Comment
+                Comment = x.Comment,
+                StudentName = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.FirstName + " " + student.LastName)
+                    .FirstOrDefault() ?? "",
+                StudentNumber = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.StudentNumber)
+                    .FirstOrDefault() ?? "",
+                ExamName = _context.Exams
+                    .Where(exam => exam.Id == x.ExamId)
+                    .Select(exam => exam.Name)
+                    .FirstOrDefault() ?? "",
+                SubjectName = _context.Subjects
+                    .Where(subject => subject.Id == x.SubjectId)
+                    .Select(subject => subject.Name)
+                    .FirstOrDefault() ?? ""
             })
             .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
 

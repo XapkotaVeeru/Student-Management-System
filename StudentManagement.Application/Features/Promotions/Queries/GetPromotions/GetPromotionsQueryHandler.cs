@@ -43,7 +43,23 @@ public class GetPromotionsQueryHandler
                 AcademicYear = x.AcademicYear,
                 PromotionDate = x.PromotionDate,
                 Status = x.Status,
-                ApprovedByUserId = x.ReviewedByUserId
+                ApprovedByUserId = x.ReviewedByUserId,
+                StudentName = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.FirstName + " " + student.LastName)
+                    .FirstOrDefault() ?? "",
+                StudentNumber = _context.Students
+                    .Where(student => student.Id == x.StudentId)
+                    .Select(student => student.StudentNumber)
+                    .FirstOrDefault() ?? "",
+                FromClassName = _context.SchoolClasses
+                    .Where(schoolClass => schoolClass.Id == x.FromSchoolClassId)
+                    .Select(schoolClass => schoolClass.Name)
+                    .FirstOrDefault() ?? "",
+                ToClassName = _context.SchoolClasses
+                    .Where(schoolClass => schoolClass.Id == x.ToSchoolClassId)
+                    .Select(schoolClass => schoolClass.Name)
+                    .FirstOrDefault() ?? ""
             })
             .ToPagedResultAsync(request.Page, request.PageSize, cancellationToken);
 

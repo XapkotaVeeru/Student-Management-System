@@ -15,4 +15,10 @@ public class MarkResponseDto
     public MarkStatus Status { get; set; }
     public bool IsReExam { get; set; }
     public bool IsPublished { get; set; }
+
+    // Only filled in by the admin marks list.
+    public string StudentName { get; set; } = string.Empty;
+    public string StudentNumber { get; set; } = string.Empty;
+    public string ExamName { get; set; } = string.Empty;
+    public string SubjectName { get; set; } = string.Empty;
 }

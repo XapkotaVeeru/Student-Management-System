@@ -42,6 +42,16 @@ public class GetMyProfileQueryHandler :IRequestHandler<GetMyProfileQuery, Respon
             };
         }
 
+        string? className = null;
+
+        if (student.SchoolClassId.HasValue)
+        {
+            className = await _dbContext.SchoolClasses
+                .Where(schoolClass => schoolClass.Id == student.SchoolClassId.Value)
+                .Select(schoolClass => schoolClass.Name)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         var response = new StudentResponseDto
         {
             Id = student.Id,
@@ -55,6 +65,7 @@ public class GetMyProfileQueryHandler :IRequestHandler<GetMyProfileQuery, Respon
             PhoneNumber = student.PhoneNumber,
             Gender =  student.Gender,
             SchoolClassId =  student.SchoolClassId,
+            SchoolClassName = className,
             EnrollmentDate =  student.EnrollmentDate,
             AdmissionNumber =  student.AdmissionNumber
         };

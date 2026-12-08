@@ -60,6 +60,10 @@ public class GetStudentsQueryHandler
                 Gender = x.Gender,
                 Address = x.Address,
                 SchoolClassId = x.SchoolClassId,
+                SchoolClassName = _context.SchoolClasses
+                    .Where(schoolClass => schoolClass.Id == x.SchoolClassId)
+                    .Select(schoolClass => schoolClass.Name)
+                    .FirstOrDefault(),
                 EnrollmentDate = x.EnrollmentDate,
                 IsActive = x.IsActive
             })

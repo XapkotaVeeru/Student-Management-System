@@ -91,7 +91,30 @@ public class UpdateTeacherCommandHandler
 
         if (request.Teacher.PhoneNumber != null)
         {
-            teacher.PhoneNumber = request.Teacher.PhoneNumber;
+            var phone = request.Teacher.PhoneNumber.Trim();
+
+            if (phone.Length == 0)
+            {
+                // Phone numbers are unique, so "no phone" must be null, never an empty string.
+                teacher.PhoneNumber = null;
+            }
+            else
+            {
+                var phoneExists = await _context.Teachers.AnyAsync(
+                    x => x.PhoneNumber == phone && x.Id != teacher.Id, cancellationToken);
+
+                if (phoneExists)
+                {
+                    return new ResponseDto<bool>
+                    {
+                        Status = false,
+                        Message = "Phone number already exists",
+                        Data = false
+                    };
+                }
+
+                teacher.PhoneNumber = phone;
+            }
         }
 
         if (request.Teacher.Gender.HasValue)

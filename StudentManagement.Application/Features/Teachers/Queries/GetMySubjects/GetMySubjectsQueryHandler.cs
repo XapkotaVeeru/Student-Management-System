@@ -37,7 +37,8 @@ public class GetMySubjectsQueryHandler
         }
 
         var subjects = await _context.TeacherAssignments
-            .Where(x => x.TeacherId == teacher.Id)
+            .Where(x => x.TeacherId == teacher.Id
+                        && (!request.ClassId.HasValue || x.SchoolClassId == request.ClassId.Value))
             .Join(
                 _context.Subjects.Where(subject => subject.IsActive),
                 assignment => assignment.SubjectId,

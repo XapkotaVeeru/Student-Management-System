@@ -28,6 +28,7 @@ public class GetTeacherByIdQueryHandler : IRequestHandler<GetTeacherByIdQuery, R
                 LastName = x.LastName,
                 Email = x.Email,
                 PhoneNumber = x.PhoneNumber,
+                Gender = x.Gender,
                 IsActive = x.IsActive
             })
             .FirstOrDefaultAsync(cancellationToken);
