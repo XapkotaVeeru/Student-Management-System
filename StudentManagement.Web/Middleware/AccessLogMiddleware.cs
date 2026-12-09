@@ -20,16 +20,15 @@ public class AccessLogMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        // Only log API calls, not Swagger pages or favicon requests
         if (!context.Request.Path.StartsWithSegments("/api"))
         {
             await _next(context);
             return;
         }
 
-        await _next(context);   // run the rest of the pipeline first
+        await _next(context);   
 
-        await SaveLogAsync(context);   // then log, so we know the final status code and user
+        await SaveLogAsync(context);   
     }
 
     private async Task SaveLogAsync(HttpContext context)
@@ -43,8 +42,6 @@ public class AccessLogMiddleware
             if (endpoint.Length > 500)
                 endpoint = endpoint[..500];
 
-            // A separate scope = a separate DbContext, so we never save
-            // half-finished changes from the request itself
             using var scope = _scopeFactory.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
@@ -62,7 +59,6 @@ public class AccessLogMiddleware
         }
         catch (Exception ex)
         {
-            // Logging must never break the actual request
             _logger.LogError(ex, "Failed to write access log");
         }
     }
