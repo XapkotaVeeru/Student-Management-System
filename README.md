@@ -15,6 +15,7 @@ no mark reaches a student before an administrator has checked it.
 - [Project structure](#project-structure)
 - [Data model](#data-model)
 - [Getting started](#getting-started)
+- [Deploying](#deploying)
 - [Configuration reference](#configuration-reference)
 - [Roles and permissions](#roles-and-permissions)
 - [API reference](#api-reference)
@@ -238,9 +239,9 @@ Enums: `UserRole` (Admin, Teacher, Student), `Gender` (Male, Female, Other), `Ma
    dotnet run --launch-profile http
    ```
 
-    - API: <http://localhost:5280>
-    - Swagger (Development only): <http://localhost:5280/swagger>
-    - Health check: <http://localhost:5280/health>
+   - API: <http://localhost:5280>
+   - Swagger (Development only): <http://localhost:5280/swagger>
+   - Health check: <http://localhost:5280/health>
 
 On the first start the API creates the database tables and the administrator account (username `admin` unless you set `Seed:AdminUsername`).
 
@@ -297,6 +298,24 @@ npm run build      # type-check and build for production
 npm run lint       # lint
 npm run preview    # preview the production build
 ```
+
+## Deploying
+
+| I want to... | Read |
+| --- | --- |
+| Put the app online for free (Vercel + Render + Neon) | [`docs/HOSTING-GUIDE.md`](docs/HOSTING-GUIDE.md) |
+| Run everything on one server with Docker Compose, or use other managed hosts | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+
+Deployment files in this repository:
+
+| File | Used for |
+| --- | --- |
+| `Dockerfile`, `.dockerignore` | Build and run the API in a container |
+| `render.yaml` | One-click setup of the API on Render |
+| `docker-compose.yml`, `.env.example` | Database + API + website on one server (copy `.env.example` to `.env` first) |
+| `frontend/Dockerfile`, `frontend/Caddyfile` | Build the website and serve it with automatic HTTPS (used by Docker Compose) |
+| `frontend/vercel.json`, `frontend/public/_redirects` | Make page refreshes work on Vercel, Netlify and Cloudflare Pages |
+| `.github/workflows/ci.yml` | Builds the API and the website on every push, so build problems show up before a deployment |
 
 ## Configuration reference
 

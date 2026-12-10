@@ -1,0 +1,56 @@
+# Runs the whole app on one server: PostgreSQL + the API + the frontend (served by Caddy, with automatic HTTPS).
+# Usage: copy ".env.example" to ".env", fill it in, then run:  docker compose up -d --build
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: student_management
+      POSTGRES_USER: school
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school -d student_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=student_management;Username=school;Password=${DB_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+      Seed__AdminPassword: ${ADMIN_PASSWORD}
+      # Both default origins in appsettings.json are replaced, so localhost is not allowed in production.
+      Cors__AllowedOrigins__0: https://${DOMAIN}
+      Cors__AllowedOrigins__1: https://${DOMAIN}
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the frontend when it is built. Same address as the site, because Caddy forwards /api to the API.
+        VITE_API_URL: https://${DOMAIN}
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
