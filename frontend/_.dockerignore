@@ -1,0 +1,9 @@
+**/bin
+**/obj
+**/node_modules
+**/logs
+frontend
+.git
+.gitignore
+.env
+*.md

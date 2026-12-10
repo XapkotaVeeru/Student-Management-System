@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	encode gzip
+
+	# The API and its health check
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /health {
+		reverse_proxy api:8080
+	}
+
+	# Everything else is the React app. Unknown paths fall back to index.html (React Router handles them).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
