@@ -1,0 +1,29 @@
+# Render Blueprint: deploys the API (the Dockerfile in this repository) on Render's free plan.
+# In Render: New + > Blueprint > pick this repository. Render then asks for the values marked "sync: false".
+
+services:
+  - type: web
+    name: student-management-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # The Dockerfile makes the API listen on 8080.
+      - key: PORT
+        value: "8080"
+      # Render creates a random key for you.
+      - key: Jwt__Key
+        generateValue: true
+      # You fill these in (see FREE-HOSTING.md).
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Seed__AdminPassword
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: Cors__AllowedOrigins__1
+        sync: false
