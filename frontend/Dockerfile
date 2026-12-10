@@ -1,25 +1,15 @@
-# Builds and runs the API (StudentManagement.Web). Build context: the repository root.
+# Builds the React app and serves it with Caddy. Build context: the frontend folder.
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
-WORKDIR /src
-
-# Restore first, so Docker can cache the packages when only code changes.
-COPY global.json ./
-COPY StudentManagement.Domain/StudentManagement.Domain.csproj StudentManagement.Domain/
-COPY StudentManagement.Application/StudentManagement.Application.csproj StudentManagement.Application/
-COPY StudentManagement.Infrastructure/StudentManagement.Infrastructure.csproj StudentManagement.Infrastructure/
-COPY StudentManagement.Web/StudentManagement.Web.csproj StudentManagement.Web/
-RUN dotnet restore StudentManagement.Web/StudentManagement.Web.csproj
-
-COPY . .
-RUN dotnet publish StudentManagement.Web/StudentManagement.Web.csproj -c Release -o /app/publish --no-restore
-
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM node:22-alpine AS build
 WORKDIR /app
-COPY --from=build /app/publish .
+COPY package.json package-lock.json ./
+# "npm ci" needs package-lock.json to match package.json. Run "npm install" once and commit the lock file.
+RUN npm ci
+COPY . .
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+RUN npm run build
 
-ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_HTTP_PORTS=8080
-EXPOSE 8080
-
-ENTRYPOINT ["dotnet", "StudentManagement.Web.dll"]
+FROM caddy:2-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv
