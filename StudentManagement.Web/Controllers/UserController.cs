@@ -40,9 +40,9 @@ public class UserController : ControllerBase
     
     [HttpGet]
     public async Task<IActionResult> GetUsers(UserRole? role, bool? isActive, string? search,
-        int? page, int? pageSize, CancellationToken cancellationToken)
+        int? page, int? pageSize, bool? pendingApproval, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetUsersQuery(role, isActive, search, page, pageSize),
+        var result = await _mediator.Send(new GetUsersQuery(role, isActive, search, page, pageSize, pendingApproval),
             cancellationToken);
 
         if (!result.Status)

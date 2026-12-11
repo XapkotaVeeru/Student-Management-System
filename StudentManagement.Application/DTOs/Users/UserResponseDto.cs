@@ -14,4 +14,7 @@ public class UserResponseDto
 
     // Only filled in by the users list. For a Student user, false means a registration that has not been approved yet.
     public bool? HasProfile { get; set; }
+
+    // Only filled in by the users list. True for a student registration that an admin has not approved yet.
+    public bool? IsPendingApproval { get; set; }
 }

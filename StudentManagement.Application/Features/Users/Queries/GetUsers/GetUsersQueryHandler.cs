@@ -31,6 +31,13 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
             query = query.Where(x => x.IsActive == request.IsActive.Value);
         }
 
+        if (request.PendingApproval == true)
+        {
+            query = query.Where(x => x.UserRole == UserRole.Student && !x.IsActive && 
+                                     !_dbContext.Students.Any(s => s.UserId == x.Id && 
+                                                                   (s.IsActive || s.SchoolClassId != null)));
+        }
+
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var term = request.Search.Trim().ToLower();
@@ -51,6 +58,9 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
                 UserRole = user.UserRole,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt,
+                IsPendingApproval = user.UserRole == UserRole.Student && !user.IsActive &&
+                                    !_dbContext.Students.Any(student => student.UserId == user.Id &&
+                                                                        (student.IsActive || student.SchoolClassId != null)),
                 HasProfile = user.UserRole == UserRole.Admin
                              || _dbContext.Students.Any(student => student.UserId == user.Id)
                              || _dbContext.Teachers.Any(teacher => teacher.UserId == user.Id)
