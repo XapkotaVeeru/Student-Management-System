@@ -2,7 +2,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { StatCard } from "../../components/StatCard";
 import { usePaged } from "../../lib/hooks";
 import type { MarkDto, ReExamDto, StudentDto, TeacherDto, UserDto } from "../../lib/types";
-import { PageHeader } from "../../ui/primitives";
+import { Greeting } from "../../ui/primitives";
 
 export function AdminDashboardPage() {
     const { user } = useAuth();
@@ -27,10 +27,10 @@ export function AdminDashboardPage() {
 
     return (
         <>
-            <PageHeader title="Dashboard" subtitle={`Welcome back, ${user?.username ?? "admin"}.`} />
+            <Greeting name={user?.username ?? "admin"} subtitle="Here is what is waiting for you today." />
 
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Needs your attention</h2>
-            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <h2 className="mb-3 text-xl text-slate-900">Needs your attention</h2>
+            <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                     label="Registrations to approve"
                     value={awaitingApproval}
@@ -57,7 +57,7 @@ export function AdminDashboardPage() {
                 />
             </div>
 
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">School at a glance</h2>
+            <h2 className="mb-3 text-xl text-slate-900">School at a glance</h2>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                     label="Active students"

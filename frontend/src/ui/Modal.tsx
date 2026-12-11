@@ -28,29 +28,30 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
 
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8">
-            <div className="fixed inset-0 bg-slate-900/50" onClick={onClose} />
+            <div className="fixed inset-0 bg-board/60" onClick={onClose} />
             <div
                 role="dialog"
                 aria-modal="true"
+                aria-label={title}
                 className={cn(
-                    "relative z-10 w-full rounded-xl bg-white shadow-xl",
+                    "pop-in relative z-10 w-full overflow-hidden rounded-lg bg-white shadow-2xl",
                     wide ? "max-w-2xl" : "max-w-md",
                 )}
             >
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                    <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+                <div className="chalkboard flex items-center justify-between px-5 py-4 text-white">
+                    <h2 className="text-xl">{title}</h2>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                        className="rounded p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
                         aria-label="Close"
                     >
                         ✕
                     </button>
                 </div>
-                <div className="px-5 py-4">{children}</div>
+                <div className="px-5 py-5">{children}</div>
                 {footer && (
-                    <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 rounded-b-xl">
+                    <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
                         {footer}
                     </div>
                 )}

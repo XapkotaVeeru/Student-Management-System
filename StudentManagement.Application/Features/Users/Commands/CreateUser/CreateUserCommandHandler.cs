@@ -30,20 +30,32 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
             x => x.Id == _currentUserService.UserId,
             cancellationToken);
 
-        if (admin == null) return Fail("User not found");
+        if (admin == null)
+        {
+            return Fail("User not found");
+        }
 
-        if (admin.UserRole != UserRole.Admin) return Fail("User is not admin");
+        if (admin.UserRole != UserRole.Admin)
+        {
+            return Fail("User is not admin");
+        }
 
         var dto = request.User;
 
         var usernameExists = await _context.Users.AnyAsync(x => x.Username == dto.Username,
             cancellationToken);
 
-        if (usernameExists) return Fail("Username already exists");
+        if (usernameExists)
+        {
+            return Fail("Username already exists");
+        }
 
         var emailExists = await _context.Users.AnyAsync(x => x.Email == dto.Email, cancellationToken);
 
-        if (emailExists) return Fail("Email already exists");
+        if (emailExists)
+        {
+            return Fail("Email already exists");
+        }
 
         var phone = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
 

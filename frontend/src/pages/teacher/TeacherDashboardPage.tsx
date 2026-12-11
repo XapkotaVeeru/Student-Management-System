@@ -4,7 +4,7 @@ import { SimpleListCard } from "../../components/SimpleListCard";
 import { StatCard } from "../../components/StatCard";
 import { useList, usePaged } from "../../lib/hooks";
 import type { TeacherClassDto, TeacherMarkDto, TeacherReExamDto, TeacherSubjectDto } from "../../lib/types";
-import { PageHeader } from "../../ui/primitives";
+import { Greeting } from "../../ui/primitives";
 
 export function TeacherDashboardPage() {
     const { user } = useAuth();
@@ -23,9 +23,9 @@ export function TeacherDashboardPage() {
 
     return (
         <>
-            <PageHeader title="Dashboard" subtitle={`Welcome back, ${user?.username ?? "teacher"}.`} />
+            <Greeting name={user?.username ?? "teacher"} subtitle="Your marks and classes at a glance." />
 
-            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                     label="Rejected marks"
                     value={rejectedCount}
@@ -65,7 +65,10 @@ export function TeacherDashboardPage() {
                                 <p className="font-medium text-slate-900">{schoolClass.className}</p>
                                 <p className="text-xs text-slate-500">Academic year {schoolClass.academicYear}</p>
                             </div>
-                            <Link to="/teacher/students" className="text-sm font-medium text-indigo-600 hover:underline">
+                            <Link
+                                to="/teacher/students"
+                                className="text-sm font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-800"
+                            >
                                 Students
                             </Link>
                         </div>
@@ -80,7 +83,9 @@ export function TeacherDashboardPage() {
                     renderItem={(subject) => (
                         <div className="flex items-center justify-between gap-3">
                             <p className="font-medium text-slate-900">{subject.subjectName}</p>
-                            <span className="font-mono text-xs text-slate-500">{subject.subjectCode}</span>
+                            <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                                {subject.subjectCode}
+                            </span>
                         </div>
                     )}
                 />

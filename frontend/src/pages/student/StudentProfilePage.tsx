@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { DetailGrid } from "../../components/DetailGrid";
 import type { DetailItem } from "../../components/DetailGrid";
-import { PersonName } from "../../components/PersonName";
 import { StudentEditModal } from "../../components/StudentEditModal";
 import { formatDate } from "../../lib/format";
 import { useItem, usePaged } from "../../lib/hooks";
@@ -21,18 +20,16 @@ export function StudentProfilePage() {
 
     const items: DetailItem[] = student
         ? [
-              { label: "Name", value: <PersonName first={student.firstName} last={student.lastName} /> },
-              { label: "Status", value: <ActiveBadge active={student.isActive} /> },
-              { label: "Student number", value: student.studentNumber },
-              { label: "Admission number", value: student.admissionNumber || "-" },
-              { label: "Email", value: student.email },
-              { label: "Phone number", value: student.phoneNumber || "-" },
-              { label: "Date of birth", value: formatDate(student.dateOfBirth) },
-              { label: "Gender", value: student.gender ?? "-" },
-              ...(className ? [{ label: "Class", value: className }] : []),
-              { label: "Enrolled on", value: formatDate(student.enrollmentDate) },
-              { label: "Address", value: student.address || "-" },
-          ]
+            { label: "Status", value: <ActiveBadge active={student.isActive} /> },
+            { label: "Admission number", value: student.admissionNumber || "-" },
+            { label: "Email", value: student.email },
+            { label: "Phone number", value: student.phoneNumber || "-" },
+            { label: "Date of birth", value: formatDate(student.dateOfBirth) },
+            { label: "Gender", value: student.gender ?? "-" },
+            ...(className ? [{ label: "Class", value: className }] : []),
+            { label: "Enrolled on", value: formatDate(student.enrollmentDate) },
+            { label: "Address", value: student.address || "-" },
+        ]
         : [];
 
     return (
@@ -47,15 +44,33 @@ export function StudentProfilePage() {
                 }
             />
 
-            <Card className="max-w-3xl">
+            <Card className="max-w-3xl overflow-hidden">
                 {query.isPending ? (
                     <LoadingBlock />
                 ) : query.isError ? (
                     <ErrorBlock message={query.error?.message ?? "Could not load your profile"} onRetry={() => void query.refetch()} />
                 ) : student ? (
-                    <div className="p-5">
-                        <DetailGrid items={items} />
-                    </div>
+                    <>
+                        {/* The ID-card header */}
+                        <div className="chalkboard flex items-center gap-4 px-6 py-5 text-white">
+                            <span
+                                aria-hidden="true"
+                                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-highlight font-display text-3xl text-board"
+                            >
+                                {student.firstName.charAt(0).toUpperCase()}
+                                {student.lastName.charAt(0).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                                <p className="font-display text-3xl leading-tight">
+                                    {student.firstName} {student.lastName}
+                                </p>
+                                <p className="mt-1 text-sm text-white/70">Student number {student.studentNumber}</p>
+                            </div>
+                        </div>
+                        <div className="px-6 pb-4 pt-2">
+                            <DetailGrid items={items} />
+                        </div>
+                    </>
                 ) : null}
             </Card>
 

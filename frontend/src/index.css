@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Young Serif", Georgia, serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+
+  /* Primary: chalkboard green (replaces indigo everywhere in the app) */
+  --color-indigo-50: #eef6f2;
+  --color-indigo-100: #d8ebe2;
+  --color-indigo-200: #b3d7c7;
+  --color-indigo-300: #84bba5;
+  --color-indigo-400: #4f9a80;
+  --color-indigo-500: #2f7d65;
+  --color-indigo-600: #1f6650;
+  --color-indigo-700: #185240;
+  --color-indigo-800: #134034;
+  --color-indigo-900: #0f3229;
+
+  /* Neutrals: green-tinted paper and ink (replaces slate) */
+  --color-slate-50: #f5f7f5;
+  --color-slate-100: #eaeeeb;
+  --color-slate-200: #dbe1dd;
+  --color-slate-300: #c3ccc6;
+  --color-slate-400: #94a19a;
+  --color-slate-500: #6b7a72;
+  --color-slate-600: #536058;
+  --color-slate-700: #3f4a44;
+  --color-slate-800: #2a332e;
+  --color-slate-900: #1b2621;
+
+  /* Red pen replaces the default red */
+  --color-red-50: #fdf1ef;
+  --color-red-200: #f3c5bf;
+  --color-red-600: #c8372d;
+  --color-red-700: #a82b22;
+
+  /* Named tokens */
+  --color-board: #1c3a31;
+  --color-highlight: #f3d95b;
+  --color-pen: #c8372d;
+  --color-paper: #f4f6f1;
+}
+
 html,
 body,
 #root {
@@ -7,5 +49,80 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-paper text-slate-900 antialiased;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Chalkboard surface: soft chalk dust over the board colour */
+.chalkboard {
+  background-color: var(--color-board);
+  background-image:
+          radial-gradient(900px 420px at 0% -10%, rgb(255 255 255 / 0.08), transparent 60%),
+          radial-gradient(700px 360px at 110% 110%, rgb(255 255 255 / 0.05), transparent 60%);
+}
+
+/* Exercise-book ruling, used on the login panel */
+.ruled {
+  background-image: repeating-linear-gradient(
+          transparent 0 35px,
+          rgb(255 255 255 / 0.06) 35px 36px
+  );
+}
+
+/* Highlighter swipe behind text or a number */
+.marker {
+  background: linear-gradient(
+          transparent 52%,
+          var(--color-highlight) 52%,
+          var(--color-highlight) 92%,
+          transparent 92%
+  );
+  padding: 0 0.2em;
+}
+
+/* Red-pen circle around a mark */
+.circled {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  border: 2px solid var(--color-pen);
+  border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+  transform: rotate(-4deg);
+}
+
+/* Dialogs and toasts: a short settle when they open */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop-in {
+  animation: pop-in 0.16s ease-out;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-indigo-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

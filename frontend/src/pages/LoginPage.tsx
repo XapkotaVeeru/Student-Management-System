@@ -41,10 +41,12 @@ export function LoginPage() {
     }
 
     return (
-        <AuthLayout title="Welcome back" subtitle="Log in to your account">
+        <AuthLayout title="Welcome back" subtitle="Log in to see your classes, marks and results.">
             <form className="space-y-4" onSubmit={(e: FormEvent) => void handleSubmit(e)}>
                 {error && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+                    <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                        {error}
+                    </div>
                 )}
 
                 <TextField
@@ -69,7 +71,7 @@ export function LoginPage() {
 
                 <p className="text-center text-sm text-slate-500">
                     New student?{" "}
-                    <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-700">
+                    <Link to="/register" className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-800">
                         Create an account
                     </Link>
                 </p>

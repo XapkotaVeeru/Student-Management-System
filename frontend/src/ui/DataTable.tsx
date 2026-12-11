@@ -24,13 +24,13 @@ export function DataTable<T>({ columns, rows, rowKey, emptyTitle = "Nothing to s
 
     return (
         <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50">
-                <tr>
+            <table className="min-w-full text-sm">
+                <thead>
+                <tr className="border-b-2 border-slate-300 bg-slate-50">
                     {columns.map((column) => (
                         <th
                             key={column.header}
-                            className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                            className={cn("px-4 py-3 text-left text-xs font-semibold text-slate-600", column.className)}
                         >
                             {column.header}
                         </th>
@@ -39,9 +39,9 @@ export function DataTable<T>({ columns, rows, rowKey, emptyTitle = "Nothing to s
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                 {rows.map((row) => (
-                    <tr key={rowKey(row)} className="hover:bg-slate-50/60">
+                    <tr key={rowKey(row)} className="transition-colors hover:bg-indigo-50/50">
                         {columns.map((column) => (
-                            <td key={column.header} className={cn("px-4 py-2.5 text-slate-700", column.className)}>
+                            <td key={column.header} className={cn("px-4 py-3 text-slate-700", column.className)}>
                                 {column.cell(row)}
                             </td>
                         ))}
@@ -105,7 +105,7 @@ export function PagedTable<T>({ query, columns, rowKey, onPage, emptyTitle, empt
     const { data, isLoading, isFetching, isError, error, refetch } = query;
 
     return (
-        <Card className={cn(isFetching && !isLoading && "opacity-70 transition-opacity")}>
+        <Card className={cn("overflow-hidden", isFetching && !isLoading && "opacity-70 transition-opacity")}>
             {isLoading ? (
                 <LoadingBlock />
             ) : isError ? (
@@ -146,12 +146,25 @@ interface SearchBoxProps {
 
 export function SearchBox({ value, onChange, placeholder = "Search..." }: SearchBoxProps) {
     return (
-        <input
-            type="search"
-            value={value}
-            onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
-            placeholder={placeholder}
-            className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-        />
+        <div className="relative w-64">
+            <svg
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+            >
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
+            </svg>
+            <input
+                type="search"
+                value={value}
+                onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
+                placeholder={placeholder}
+                className="w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            />
+        </div>
     );
 }

@@ -14,6 +14,8 @@ interface ExamResultsCardProps {
 }
 
 export function ExamResultsCard({ examName, results, applications, onApply }: ExamResultsCardProps) {
+    const passedCount = results.filter((result) => percent(result.marksObtained, result.maxMarks) >= PASS_PERCENT).length;
+
     const columns: Column<StudentResultDto>[] = [
         { header: "Subject", cell: (result) => <span className="font-medium text-slate-900">{result.subjectName}</span> },
         { header: "Marks", cell: (result) => <MarkScore obtained={result.marksObtained} max={result.maxMarks} /> },
@@ -60,8 +62,13 @@ export function ExamResultsCard({ examName, results, applications, onApply }: Ex
     ];
 
     return (
-        <Card className="mb-6">
-            <h2 className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900">{examName}</h2>
+        <Card className="mb-6 overflow-hidden">
+            <div className="flex items-baseline justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <h2 className="text-xl text-slate-900">{examName}</h2>
+                <p className="text-sm text-slate-500">
+                    Passed {passedCount} of {results.length}
+                </p>
+            </div>
             <DataTable
                 columns={columns}
                 rows={results}

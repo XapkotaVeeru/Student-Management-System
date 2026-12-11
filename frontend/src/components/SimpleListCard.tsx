@@ -23,8 +23,8 @@ export function SimpleListCard<T>({ title, query, itemKey, renderItem, emptyTitl
     const { data, isLoading, isError, error, refetch } = query;
 
     return (
-        <Card>
-            <h2 className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900">{title}</h2>
+        <Card className="overflow-hidden">
+            <h2 className="border-b-2 border-slate-300 bg-slate-50 px-5 py-3 text-lg text-slate-900">{title}</h2>
             {isLoading ? (
                 <LoadingBlock />
             ) : isError ? (

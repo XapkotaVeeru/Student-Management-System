@@ -40,18 +40,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={api}>
             {children}
-            <div className="pointer-events-none fixed right-4 top-4 z-[100] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+            <div
+                aria-live="polite"
+                className="pointer-events-none fixed right-4 top-4 z-[100] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"
+            >
                 {items.map((item) => (
                     <div
                         key={item.id}
+                        role={item.kind === "error" ? "alert" : "status"}
                         className={cn(
-                            "pointer-events-auto rounded-lg border px-4 py-3 text-sm shadow-lg",
-                            item.kind === "success"
-                                ? "border-green-200 bg-green-50 text-green-800"
-                                : "border-red-200 bg-red-50 text-red-800",
+                            "pop-in pointer-events-auto flex items-start gap-3 rounded-md border border-slate-200 border-l-4 bg-white px-4 py-3 text-sm text-slate-800 shadow-lg",
+                            item.kind === "success" ? "border-l-indigo-600" : "border-l-pen",
                         )}
                     >
-                        {item.message}
+                        <span
+                            aria-hidden="true"
+                            className={cn("font-semibold", item.kind === "success" ? "text-indigo-600" : "text-pen")}
+                        >
+                            {item.kind === "success" ? "✓" : "!"}
+                        </span>
+                        <span>{item.message}</span>
                     </div>
                 ))}
             </div>

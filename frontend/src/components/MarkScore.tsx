@@ -1,14 +1,20 @@
 import { PASS_PERCENT, percent } from "../lib/format";
-import { cn } from "../ui/cn";
 
-// "45 / 100 (45%)", shown in red when the percentage is below the pass mark.
+// A mark as a teacher would write it: green-ink number when passed, circled in red pen when below the pass mark.
 export function MarkScore({ obtained, max }: { obtained: number; max: number }) {
     const value = percent(obtained, max);
     const failed = value < PASS_PERCENT;
 
     return (
-        <span className={cn("whitespace-nowrap", failed ? "font-medium text-red-600" : "text-slate-700")}>
-            {obtained} / {max} <span className="text-xs">({value}%)</span>
+        <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+            {failed ? (
+                <span className="circled font-hand text-2xl leading-none text-pen">{obtained}</span>
+            ) : (
+                <span className="font-display text-xl leading-none text-indigo-800">{obtained}</span>
+            )}
+            <span className="text-xs text-slate-500">
+                out of {max} ({value}%)
+            </span>
         </span>
     );
 }

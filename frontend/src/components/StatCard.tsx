@@ -8,7 +8,7 @@ interface StatCardProps {
     hint: string;
     to: string;
     isError?: boolean;
-    // Highlights the card (for example when something is waiting for the admin).
+    // Marks the card as waiting for action (for example when something needs the admin's review).
     attention?: boolean;
 }
 
@@ -18,15 +18,19 @@ export function StatCard({ label, value, hint, to, isError = false, attention = 
         <Link
             to={to}
             className={cn(
-                "block rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md",
-                attention ? "border-amber-300 bg-amber-50" : "border-slate-200",
+                "block rounded-lg border border-t-4 border-slate-200 bg-white p-5 transition-colors hover:border-indigo-400",
+                attention ? "border-t-pen" : "border-t-slate-300",
             )}
         >
-            <p className="text-sm font-medium text-slate-600">{label}</p>
-            <p className="mt-2 text-3xl font-semibold text-slate-900">
-                {isError ? <span className="text-base font-normal text-red-600">Could not load</span> : (value ?? "...")}
+            <p className="text-sm text-slate-600">{label}</p>
+            <p className="mt-3 font-display text-5xl leading-none text-slate-900">
+                {isError ? (
+                    <span className="font-sans text-base text-pen">Could not load</span>
+                ) : (
+                    <span className={cn(attention && "marker")}>{value ?? "…"}</span>
+                )}
             </p>
-            <p className="mt-1 text-xs text-slate-500">{hint}</p>
+            <p className="mt-3 text-xs text-slate-500">{hint}</p>
         </Link>
     );
 }

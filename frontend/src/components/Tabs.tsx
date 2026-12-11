@@ -11,7 +11,7 @@ interface TabsProps {
     onChange: (id: string) => void;
 }
 
-// A simple row of tab buttons. The screen decides what to show for the active tab.
+// A row of tab buttons. The active one is underlined with a highlighter bar.
 export function Tabs({ tabs, active, onChange }: TabsProps) {
     return (
         <div role="tablist" className="mb-5 flex gap-1 border-b border-slate-200">
@@ -23,9 +23,9 @@ export function Tabs({ tabs, active, onChange }: TabsProps) {
                     aria-selected={tab.id === active}
                     onClick={() => onChange(tab.id)}
                     className={cn(
-                        "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
+                        "-mb-px border-b-[3px] px-4 py-2 text-sm font-medium transition-colors",
                         tab.id === active
-                            ? "border-indigo-600 text-indigo-700"
+                            ? "border-highlight text-slate-900"
                             : "border-transparent text-slate-500 hover:text-slate-800",
                     )}
                 >

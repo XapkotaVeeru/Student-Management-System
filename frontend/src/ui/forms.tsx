@@ -12,20 +12,20 @@ interface FieldShellProps {
 function FieldShell({ label, error, hint, required, children }: FieldShellProps) {
     return (
         <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">
+            <span className="mb-1 block text-sm font-medium text-slate-800">
                 {label}
-                {required && <span className="text-red-500"> *</span>}
+                {required && <span className="text-pen"> *</span>}
             </span>
             {children}
             {hint && !error && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-            {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+            {error && <span className="mt-1 block text-xs text-pen">{error}</span>}
         </label>
     );
 }
 
 const inputClasses =
-    "block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm " +
-    "placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 " +
+    "block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 " +
+    "placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 " +
     "disabled:cursor-not-allowed disabled:bg-slate-100";
 
 interface BaseProps {
@@ -74,7 +74,7 @@ export function TextField({
                 min={min}
                 max={max}
                 step={step}
-                className={cn(inputClasses, error ? "border-red-400" : "border-slate-300")}
+                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
             />
         </FieldShell>
     );
@@ -107,7 +107,7 @@ export function SelectField({
                 value={value}
                 onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
                 disabled={disabled}
-                className={cn(inputClasses, error ? "border-red-400" : "border-slate-300")}
+                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
             >
                 {placeholder !== undefined && <option value="">{placeholder}</option>}
                 {options.map((option) => (
@@ -144,7 +144,7 @@ export function TextAreaField({
                 rows={rows}
                 placeholder={placeholder}
                 disabled={disabled}
-                className={cn(inputClasses, error ? "border-red-400" : "border-slate-300")}
+                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
             />
         </FieldShell>
     );
