@@ -44,6 +44,17 @@ public class ActivateUserCommandHandler : IRequestHandler<ActivateUserCommand, R
                     Data = null
                 };
             }
+
+            if (!user.IsActive && !student.IsActive && student.SchoolClassId == null)
+            {
+                return new ResponseDto<UserResponseDto>
+                {
+                    Status = false,
+                    Message = "This student has not been approved yet. Use the approve endpoint",
+                    Data = null
+                };
+            }
+
             student.IsActive = true;
         }
         else if (user.UserRole == UserRole.Teacher)
