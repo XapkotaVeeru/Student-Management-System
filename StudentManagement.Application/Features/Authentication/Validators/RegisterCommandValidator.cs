@@ -17,5 +17,25 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
             .EmailAddress().WithMessage("Email is not valid");
 
         RuleFor(x => x.Request.Password).MustBeStrongPassword();
+
+        RuleFor(x => x.Request.FirstName)
+            .NotEmpty().WithMessage("First name is required")
+            .MaximumLength(50);
+
+        RuleFor(x => x.Request.LastName)
+            .NotEmpty().WithMessage("Last name is required")
+            .MaximumLength(50);
+
+        RuleFor(x => x.Request.DateOfBirth)
+            .GreaterThan(new DateTime(1900, 1, 1)).WithMessage("Date of birth is required")
+            .LessThan(_ => DateTime.UtcNow).WithMessage("Date of birth must be in the past");
+
+        RuleFor(x => x.Request.Gender).IsInEnum();
+
+        RuleFor(x => x.Request.PhoneNumber).MaximumLength(50);
+
+        RuleFor(x => x.Request.Address)
+            .NotEmpty().WithMessage("Address is required")
+            .MaximumLength(150);
     }
 }

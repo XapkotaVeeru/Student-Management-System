@@ -51,6 +51,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, ResponseD
             };
         }
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
         var user = new User
         {
             Username = dto.Username,
@@ -64,7 +66,32 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, ResponseD
         
         await _dbContext.Users.AddAsync(user, cancellationToken);
         
+        // Saved first so user.Id exists for the student/admission numbers.
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        // The details the student typed are stored right away in the Student table.
+        // The row stays inactive and has no class until an admin approves the registration.
+        var student = new Student
+        {
+            UserId = user.Id,
+            Email = user.Email,
+            FirstName = dto.FirstName.Trim(),
+            LastName = dto.LastName.Trim(),
+            StudentNumber = $"STU-{user.Id:D5}",
+            AdmissionNumber = $"ADM-{user.Id:D5}",
+            DateOfBirth = dto.DateOfBirth,
+            Gender = dto.Gender,
+            PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim(),
+            Address = dto.Address.Trim(),
+            SchoolClassId = null,
+            EnrollmentDate = DateTime.UtcNow,
+            IsActive = false
+        };
+
+        await _dbContext.Students.AddAsync(student, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
 
         return new ResponseDto<RegisterResponseDto>
         {
