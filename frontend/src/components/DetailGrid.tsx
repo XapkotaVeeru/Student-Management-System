@@ -5,14 +5,14 @@ export interface DetailItem {
     value: ReactNode;
 }
 
-// Label + value pairs in two columns, ruled like a form (for "details" dialogs and profile cards).
+// Label + value tiles in two columns (for "details" dialogs and profile cards).
 export function DetailGrid({ items }: { items: DetailItem[] }) {
     return (
-        <dl className="grid gap-x-8 sm:grid-cols-2">
+        <dl className="grid gap-3 sm:grid-cols-2">
             {items.map((item) => (
-                <div key={item.label} className="border-b border-dashed border-slate-200 py-3">
+                <div key={item.label} className="rounded-2xl bg-slate-50 px-4 py-3">
                     <dt className="text-xs font-medium text-slate-500">{item.label}</dt>
-                    <dd className="mt-0.5 break-words text-sm text-slate-900">{item.value}</dd>
+                    <dd className="mt-1 break-words text-sm font-semibold text-slate-900">{item.value}</dd>
                 </div>
             ))}
         </dl>

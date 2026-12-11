@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "./cn";
 import { Button, Card, EmptyState, ErrorBlock, LoadingBlock } from "./primitives";
 import type { Paged } from "../lib/types";
@@ -26,11 +27,14 @@ export function DataTable<T>({ columns, rows, rowKey, emptyTitle = "Nothing to s
         <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
                 <thead>
-                <tr className="border-b-2 border-slate-300 bg-slate-50">
+                <tr className="bg-slate-50">
                     {columns.map((column) => (
                         <th
                             key={column.header}
-                            className={cn("px-4 py-3 text-left text-xs font-semibold text-slate-600", column.className)}
+                            className={cn(
+                                "px-5 py-3 text-left text-xs font-semibold text-slate-500 first:rounded-tl-2xl last:rounded-tr-2xl",
+                                column.className,
+                            )}
                         >
                             {column.header}
                         </th>
@@ -39,9 +43,16 @@ export function DataTable<T>({ columns, rows, rowKey, emptyTitle = "Nothing to s
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                 {rows.map((row) => (
-                    <tr key={rowKey(row)} className="transition-colors hover:bg-indigo-50/50">
-                        {columns.map((column) => (
-                            <td key={column.header} className={cn("px-4 py-3 text-slate-700", column.className)}>
+                    <tr key={rowKey(row)} className="group transition-colors hover:bg-indigo-50/60">
+                        {columns.map((column, index) => (
+                            <td
+                                key={column.header}
+                                className={cn(
+                                    "px-5 py-3.5 text-slate-700 transition-shadow",
+                                    index === 0 && "group-hover:shadow-[inset_4px_0_0_0_var(--color-sun)]",
+                                    column.className,
+                                )}
+                            >
                                 {column.cell(row)}
                             </td>
                         ))}
@@ -62,19 +73,25 @@ interface PaginationProps {
 
 export function Pagination({ page, totalPages, totalCount, onPage }: PaginationProps) {
     return (
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
             <span>
                 {totalCount} {totalCount === 1 ? "item" : "items"}
             </span>
             <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-                    Previous
+                <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page">
+                    <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <span>
+                <span className="min-w-24 text-center font-medium">
                     Page {page} of {Math.max(totalPages, 1)}
                 </span>
-                <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
-                    Next
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page >= totalPages}
+                    onClick={() => onPage(page + 1)}
+                    aria-label="Next page"
+                >
+                    <ChevronRight className="h-4 w-4" />
                 </Button>
             </div>
         </div>
@@ -146,25 +163,26 @@ interface SearchBoxProps {
 
 export function SearchBox({ value, onChange, placeholder = "Search..." }: SearchBoxProps) {
     return (
-        <div className="relative w-64">
-            <svg
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-            >
-                <circle cx="9" cy="9" r="5.5" />
-                <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
-            </svg>
+        <div className="relative w-72 max-w-full">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
-                type="search"
+                type="text"
                 value={value}
                 onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                aria-label={placeholder}
+                className="w-full rounded-xl border-2 border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm transition-shadow placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-100"
             />
+            {value && (
+                <button
+                    type="button"
+                    onClick={() => onChange("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-ink"
+                >
+                    <X className="h-4 w-4" />
+                </button>
+            )}
         </div>
     );
 }

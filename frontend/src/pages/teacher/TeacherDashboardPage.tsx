@@ -4,7 +4,7 @@ import { SimpleListCard } from "../../components/SimpleListCard";
 import { StatCard } from "../../components/StatCard";
 import { useList, usePaged } from "../../lib/hooks";
 import type { TeacherClassDto, TeacherMarkDto, TeacherReExamDto, TeacherSubjectDto } from "../../lib/types";
-import { Greeting } from "../../ui/primitives";
+import { Greeting, SubjectGlyph } from "../../ui/primitives";
 
 export function TeacherDashboardPage() {
     const { user } = useAuth();
@@ -65,10 +65,7 @@ export function TeacherDashboardPage() {
                                 <p className="font-medium text-slate-900">{schoolClass.className}</p>
                                 <p className="text-xs text-slate-500">Academic year {schoolClass.academicYear}</p>
                             </div>
-                            <Link
-                                to="/teacher/students"
-                                className="text-sm font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-800"
-                            >
+                            <Link to="/teacher/students" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white">
                                 Students
                             </Link>
                         </div>
@@ -81,11 +78,10 @@ export function TeacherDashboardPage() {
                     emptyTitle="No subjects assigned yet"
                     emptyHint="An administrator assigns teachers to classes and subjects under Academic setup."
                     renderItem={(subject) => (
-                        <div className="flex items-center justify-between gap-3">
-                            <p className="font-medium text-slate-900">{subject.subjectName}</p>
-                            <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-600">
-                                {subject.subjectCode}
-                            </span>
+                        <div className="flex items-center gap-3">
+                            <SubjectGlyph name={subject.subjectName} />
+                            <p className="flex-1 font-semibold text-slate-900">{subject.subjectName}</p>
+                            <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs text-slate-600">{subject.subjectCode}</span>
                         </div>
                     )}
                 />

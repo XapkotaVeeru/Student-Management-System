@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "./cn";
 
 interface FieldShellProps {
@@ -12,20 +14,20 @@ interface FieldShellProps {
 function FieldShell({ label, error, hint, required, children }: FieldShellProps) {
     return (
         <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-800">
+            <span className="mb-1.5 block text-sm font-semibold text-slate-800">
                 {label}
-                {required && <span className="text-pen"> *</span>}
+                {required && <span className="text-tomato"> *</span>}
             </span>
             {children}
-            {hint && !error && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-            {error && <span className="mt-1 block text-xs text-pen">{error}</span>}
+            {hint && !error && <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>}
+            {error && <span className="mt-1.5 block text-xs font-medium text-red-700">{error}</span>}
         </label>
     );
 }
 
 const inputClasses =
-    "block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 " +
-    "placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 " +
+    "block w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-shadow " +
+    "placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-100 " +
     "disabled:cursor-not-allowed disabled:bg-slate-100";
 
 interface BaseProps {
@@ -62,20 +64,36 @@ export function TextField({
                               max,
                               step,
                           }: TextFieldProps) {
+    const [revealed, setRevealed] = useState(false);
+    const isPassword = type === "password";
+
     return (
         <FieldShell label={label} error={error} hint={hint} required={required}>
-            <input
-                type={type}
-                value={value}
-                onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
-                placeholder={placeholder}
-                autoComplete={autoComplete}
-                disabled={disabled}
-                min={min}
-                max={max}
-                step={step}
-                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
-            />
+            <div className="relative">
+                <input
+                    type={isPassword && revealed ? "text" : type}
+                    value={value}
+                    onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    autoComplete={autoComplete}
+                    disabled={disabled}
+                    min={min}
+                    max={max}
+                    step={step}
+                    aria-invalid={error ? true : undefined}
+                    className={cn(inputClasses, isPassword && "pr-11", error ? "border-tomato" : "border-slate-200")}
+                />
+                {isPassword && (
+                    <button
+                        type="button"
+                        onClick={() => setRevealed((current) => !current)}
+                        aria-label={revealed ? "Hide password" : "Show password"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink"
+                    >
+                        {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                )}
+            </div>
         </FieldShell>
     );
 }
@@ -107,7 +125,8 @@ export function SelectField({
                 value={value}
                 onChange={(e: { target: { value: string } }) => onChange(e.target.value)}
                 disabled={disabled}
-                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
+                aria-invalid={error ? true : undefined}
+                className={cn(inputClasses, error ? "border-tomato" : "border-slate-200")}
             >
                 {placeholder !== undefined && <option value="">{placeholder}</option>}
                 {options.map((option) => (
@@ -144,7 +163,8 @@ export function TextAreaField({
                 rows={rows}
                 placeholder={placeholder}
                 disabled={disabled}
-                className={cn(inputClasses, error ? "border-pen" : "border-slate-300")}
+                aria-invalid={error ? true : undefined}
+                className={cn(inputClasses, error ? "border-tomato" : "border-slate-200")}
             />
         </FieldShell>
     );

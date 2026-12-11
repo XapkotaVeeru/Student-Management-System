@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { motion } from "motion/react";
 import { cn } from "../ui/cn";
 
 export interface TabItem {
@@ -11,10 +13,12 @@ interface TabsProps {
     onChange: (id: string) => void;
 }
 
-// A row of tab buttons. The active one is underlined with a highlighter bar.
+// A segmented control: the white pill slides to the tab you pick.
 export function Tabs({ tabs, active, onChange }: TabsProps) {
+    const pillId = useId();
+
     return (
-        <div role="tablist" className="mb-5 flex gap-1 border-b border-slate-200">
+        <div role="tablist" className="mb-5 inline-flex gap-1 rounded-2xl bg-slate-200/60 p-1">
             {tabs.map((tab) => (
                 <button
                     key={tab.id}
@@ -23,13 +27,18 @@ export function Tabs({ tabs, active, onChange }: TabsProps) {
                     aria-selected={tab.id === active}
                     onClick={() => onChange(tab.id)}
                     className={cn(
-                        "-mb-px border-b-[3px] px-4 py-2 text-sm font-medium transition-colors",
-                        tab.id === active
-                            ? "border-highlight text-slate-900"
-                            : "border-transparent text-slate-500 hover:text-slate-800",
+                        "relative rounded-xl px-4 py-2 text-sm font-semibold transition-colors",
+                        tab.id === active ? "text-ink" : "text-slate-500 hover:text-slate-800",
                     )}
                 >
-                    {tab.label}
+                    {tab.id === active && (
+                        <motion.span
+                            layoutId={pillId}
+                            className="absolute inset-0 rounded-xl bg-white shadow-sm"
+                            transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                        />
+                    )}
+                    <span className="relative">{tab.label}</span>
                 </button>
             ))}
         </div>

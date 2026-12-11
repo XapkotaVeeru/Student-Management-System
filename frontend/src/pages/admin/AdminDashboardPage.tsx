@@ -29,7 +29,7 @@ export function AdminDashboardPage() {
         <>
             <Greeting name={user?.username ?? "admin"} subtitle="Here is what is waiting for you today." />
 
-            <h2 className="mb-3 text-xl text-slate-900">Needs your attention</h2>
+            <h2 className="mb-4 text-2xl text-slate-900">Needs your attention</h2>
             <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                     label="Registrations to approve"
@@ -57,7 +57,7 @@ export function AdminDashboardPage() {
                 />
             </div>
 
-            <h2 className="mb-3 text-xl text-slate-900">School at a glance</h2>
+            <h2 className="mb-4 text-2xl text-slate-900">School at a glance</h2>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                     label="Active students"
