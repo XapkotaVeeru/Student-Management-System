@@ -1,10 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { dateOfBirthError, maxLengthError, todayInput } from "../components/formRules";
+import { GENDER_OPTIONS } from "../components/genderOptions";
 import { api } from "../lib/api";
 import { useApiMutation } from "../lib/hooks";
-import { emailError, passwordError, usernameError } from "../lib/validation";
-import { TextField } from "../ui/forms";
+import type { Gender } from "../lib/types";
+import { emailError, firstError, passwordError, requiredError, usernameError } from "../lib/validation";
+import { FormGrid, SelectField, TextField } from "../ui/forms";
 import { Button } from "../ui/primitives";
 import { AuthLayout } from "./AuthLayout";
 
@@ -12,6 +15,12 @@ interface RegisterVars {
     email: string;
     username: string;
     password: string;
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: Gender;
+    phoneNumber: string;
+    address: string;
 }
 
 export function RegisterPage() {
@@ -19,6 +28,12 @@ export function RegisterPage() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [dateOfBirth, setDateOfBirth] = useState("");
+    const [gender, setGender] = useState("");
+    const [phone, setPhone] = useState("");
+    const [address, setAddress] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [done, setDone] = useState(false);
 
@@ -35,15 +50,31 @@ export function RegisterPage() {
         username: usernameError(username),
         password: passwordError(password),
         confirm: password === confirm ? undefined : "Passwords do not match",
+        firstName: firstError(requiredError(firstName, "First name"), maxLengthError(firstName, "First name", 50)),
+        lastName: firstError(requiredError(lastName, "Last name"), maxLengthError(lastName, "Last name", 50)),
+        dateOfBirth: dateOfBirthError(dateOfBirth),
+        gender: requiredError(gender, "Gender"),
+        phone: maxLengthError(phone, "Phone number", 50),
+        address: firstError(requiredError(address, "Address"), maxLengthError(address, "Address", 150)),
     };
 
     function handleSubmit(e: FormEvent) {
         e.preventDefault();
         setSubmitted(true);
 
-        if (errors.email || errors.username || errors.password || errors.confirm) return;
+        if (Object.values(errors).some((error) => error !== undefined)) return;
 
-        mutation.mutate({ email: email.trim(), username: username.trim(), password });
+        mutation.mutate({
+            email: email.trim(),
+            username: username.trim(),
+            password,
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            dateOfBirth: `${dateOfBirth}T00:00:00`,
+            gender: gender as Gender,
+            phoneNumber: phone.trim(),
+            address: address.trim(),
+        });
     }
 
     if (done) {
@@ -66,6 +97,58 @@ export function RegisterPage() {
     return (
         <AuthLayout title="Create an account" subtitle="Students register here and wait for approval">
             <form className="space-y-4" onSubmit={handleSubmit}>
+                <FormGrid columns={2}>
+                    <TextField
+                        label="First name"
+                        required
+                        value={firstName}
+                        onChange={setFirstName}
+                        autoComplete="given-name"
+                        error={submitted ? errors.firstName : undefined}
+                    />
+                    <TextField
+                        label="Last name"
+                        required
+                        value={lastName}
+                        onChange={setLastName}
+                        autoComplete="family-name"
+                        error={submitted ? errors.lastName : undefined}
+                    />
+                    <TextField
+                        label="Date of birth"
+                        type="date"
+                        required
+                        value={dateOfBirth}
+                        onChange={setDateOfBirth}
+                        max={todayInput()}
+                        error={submitted ? errors.dateOfBirth : undefined}
+                    />
+                    <SelectField
+                        label="Gender"
+                        required
+                        value={gender}
+                        onChange={setGender}
+                        options={GENDER_OPTIONS}
+                        placeholder="Select gender"
+                        error={submitted ? errors.gender : undefined}
+                    />
+                </FormGrid>
+                <TextField
+                    label="Phone number"
+                    value={phone}
+                    onChange={setPhone}
+                    autoComplete="tel"
+                    hint="Optional"
+                    error={submitted ? errors.phone : undefined}
+                />
+                <TextField
+                    label="Address"
+                    required
+                    value={address}
+                    onChange={setAddress}
+                    autoComplete="street-address"
+                    error={submitted ? errors.address : undefined}
+                />
                 <TextField
                     label="Email"
                     type="email"

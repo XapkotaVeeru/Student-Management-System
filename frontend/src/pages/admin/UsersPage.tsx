@@ -3,7 +3,7 @@ import { ActiveFilter } from "../../components/ActiveFilter";
 import { useAuth } from "../../auth/AuthContext";
 import { formatDate } from "../../lib/format";
 import { usePaged, useSearchPaging } from "../../lib/hooks";
-import type { Role, StudentDto, UserDto } from "../../lib/types";
+import type { Role, UserDto } from "../../lib/types";
 import type { Column } from "../../ui/DataTable";
 import { FilterBar, PagedTable, SearchBox } from "../../ui/DataTable";
 import { SelectField } from "../../ui/forms";
@@ -41,20 +41,18 @@ export function UsersPage() {
         pageSize: PAGE_SIZE,
     });
 
-    // A registered student is an inactive Student user WITHOUT a student profile yet.
-    // A student who was deactivated later is also inactive but has a profile, so compare with the inactive students.
-    const inactiveStudentUsers = usePaged<UserDto>("/user", { role: "Student", isActive: false, pageSize: 1 });
-    const inactiveStudents = usePaged<StudentDto>("/student", { isActive: false, pageSize: 100 });
+    // The server marks a student registration that has not been approved yet.
+    const pendingUsers = usePaged<UserDto>("/user", {
+        role: "Student",
+        isActive: false,
+        pendingApproval: true,
+        pageSize: 1,
+    });
 
-    const deactivatedEmails = new Set((inactiveStudents.data?.items ?? []).map((student) => student.email.toLowerCase()));
-
-    const pendingCount =
-        inactiveStudentUsers.data && inactiveStudents.data
-            ? Math.max(0, inactiveStudentUsers.data.totalCount - inactiveStudents.data.totalCount)
-            : 0;
+    const pendingCount = pendingUsers.data?.totalCount ?? 0;
 
     function isPendingApproval(user: UserDto): boolean {
-        return user.userRole === "Student" && !user.isActive && !deactivatedEmails.has(user.email.toLowerCase());
+        return user.isPendingApproval === true;
     }
 
     function showPending() {

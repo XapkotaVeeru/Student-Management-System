@@ -38,6 +38,8 @@ export interface UserDto {
     userRole: Role;
     createdAt: string;
     updatedAt: string;
+    // Set by the users list: true for a student registration that is waiting for approval.
+    isPendingApproval?: boolean;
 }
 
 export interface ClassDto {

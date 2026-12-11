@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { classOptions, useActiveClasses } from "../../components/classLookups";
 import { FormError } from "../../components/FormError";
@@ -6,8 +6,8 @@ import { dateOfBirthError, maxLengthError, todayInput } from "../../components/f
 import { GENDER_OPTIONS } from "../../components/genderOptions";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
-import { useApiMutation } from "../../lib/hooks";
-import type { Gender, UserDto } from "../../lib/types";
+import { useApiMutation, usePaged } from "../../lib/hooks";
+import type { Gender, StudentDto, UserDto } from "../../lib/types";
 import { firstError, requiredError } from "../../lib/validation";
 import { FormGrid, SelectField, TextField } from "../../ui/forms";
 import { Modal } from "../../ui/Modal";
@@ -40,6 +40,22 @@ export function ApproveUserModal({ user, onClose }: ApproveUserModalProps) {
     const [address, setAddress] = useState("");
     const [classId, setClassId] = useState("");
     const [submitted, setSubmitted] = useState(false);
+
+    // Details the student typed when registering (a registration from before this change has none).
+    const registration = usePaged<StudentDto>("/student", { search: user.email, isActive: false, pageSize: 5 });
+
+    useEffect(() => {
+        const saved = registration.data?.items.find(
+            (student) => student.email.toLowerCase() === user.email.toLowerCase(),
+        );
+        if (!saved) return;
+        setFirstName(saved.firstName);
+        setLastName(saved.lastName);
+        setDateOfBirth(saved.dateOfBirth ? saved.dateOfBirth.slice(0, 10) : "");
+        setGender(saved.gender ?? "");
+        setPhone(saved.phoneNumber ?? "");
+        setAddress(saved.address);
+    }, [registration.data, user.email]);
 
     const mutation = useApiMutation<ApproveVars, unknown>(
         (vars) => api.put<unknown>(`/user/${user.id}/approve`, vars),
