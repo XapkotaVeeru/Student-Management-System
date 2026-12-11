@@ -15,7 +15,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
     private readonly PasswordService _passwordService;
     private readonly ICurrentUserService _currentUserService;
 
-    public CreateUserCommandHandler(IApplicationDbContext context, PasswordService passwordService, 
+    public CreateUserCommandHandler(IApplicationDbContext context, PasswordService passwordService,
         ICurrentUserService currentUserService)
     {
         _context = context;
@@ -23,58 +23,43 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
         _currentUserService = currentUserService;
     }
 
-    public async Task<ResponseDto<UserResponseDto>> Handle(CreateUserCommand request, 
+    public async Task<ResponseDto<UserResponseDto>> Handle(CreateUserCommand request,
         CancellationToken cancellationToken)
     {
         var admin = await _context.Users.FirstOrDefaultAsync(
             x => x.Id == _currentUserService.UserId,
             cancellationToken);
 
-        if (admin == null)
-        {
-            return new ResponseDto<UserResponseDto>
-            {
-                Status = false,
-                Message = "User not found",
-                Data = null
-            };
-        }
+        if (admin == null) return Fail("User not found");
 
-        if (admin.UserRole != UserRole.Admin)
-        {
-            return new ResponseDto<UserResponseDto>
-            {
-                Status = false,
-                Message = "User is not admin",
-                Data = null
-            };
-        }
+        if (admin.UserRole != UserRole.Admin) return Fail("User is not admin");
 
         var dto = request.User;
 
         var usernameExists = await _context.Users.AnyAsync(x => x.Username == dto.Username,
             cancellationToken);
 
-        if (usernameExists)
-        {
-            return new ResponseDto<UserResponseDto>
-            {
-                Status = false,
-                Message = "Username already exists",
-                Data = null
-            };
-        }
+        if (usernameExists) return Fail("Username already exists");
 
         var emailExists = await _context.Users.AnyAsync(x => x.Email == dto.Email, cancellationToken);
 
-        if (emailExists)
+        if (emailExists) return Fail("Email already exists");
+
+        var phone = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
+
+        if (dto.UserRole == UserRole.Teacher && phone != null)
         {
-            return new ResponseDto<UserResponseDto>
-            {
-                Status = false,
-                Message = "Email already exists",
-                Data = null
-            };
+            var phoneExists = await _context.Teachers.AnyAsync(x => x.PhoneNumber == phone, cancellationToken);
+
+            if (phoneExists) return Fail("Phone number already in use");
+        }
+
+        if (dto.UserRole == UserRole.Student && dto.SchoolClassId != null)
+        {
+            var classExists = await _context.SchoolClasses.AnyAsync(
+                x => x.Id == dto.SchoolClassId && x.IsActive, cancellationToken);
+
+            if (!classExists) return Fail("School class not found or inactive");
         }
 
         var user = new User
@@ -87,7 +72,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
-        
+
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
         await _context.Users.AddAsync(user, cancellationToken);
@@ -98,12 +83,12 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
             var teacher = new Teacher
             {
                 UserId = user.Id,
-                EmployeeNumber = $"EMP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                FirstName = string.Empty,
-                LastName = string.Empty,
-                Gender = null,
+                EmployeeNumber = $"EMP-{user.Id:D5}",
+                FirstName = dto.FirstName!.Trim(),
+                LastName = dto.LastName!.Trim(),
+                Gender = dto.Gender,
                 Email = user.Email,
-                PhoneNumber = null,
+                PhoneNumber = phone,
                 IsActive = true
             };
 
@@ -115,25 +100,25 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
             var student = new Student
             {
                 UserId = user.Id,
-                StudentNumber = $"STU-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                StudentNumber = $"STU-{user.Id:D5}",
+                AdmissionNumber = $"ADM-{user.Id:D5}",
                 Email = user.Email,
-                PhoneNumber = null,
-                FirstName = string.Empty,
-                LastName = string.Empty,
-                DateOfBirth = null,
-                Gender = null,
-                Address = string.Empty,
-                AdmissionNumber = string.Empty,
-                SchoolClassId = null,
+                FirstName = dto.FirstName!.Trim(),
+                LastName = dto.LastName!.Trim(),
+                DateOfBirth = dto.DateOfBirth,
+                Gender = dto.Gender,
+                PhoneNumber = phone,
+                Address = dto.Address!.Trim(),
+                SchoolClassId = dto.SchoolClassId,
                 EnrollmentDate = DateTime.UtcNow,
                 IsActive = true
             };
 
             await _context.Students.AddAsync(student, cancellationToken);
         }
-        
+
         await _context.SaveChangesAsync(cancellationToken);
-        
+
         await transaction.CommitAsync(cancellationToken);
 
         return new ResponseDto<UserResponseDto>
@@ -152,4 +137,11 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Respo
             }
         };
     }
+
+    private static ResponseDto<UserResponseDto> Fail(string message) => new()
+    {
+        Status = false,
+        Message = message,
+        Data = null
+    };
 }
