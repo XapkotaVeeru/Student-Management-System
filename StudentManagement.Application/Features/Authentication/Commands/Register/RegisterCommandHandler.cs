@@ -66,11 +66,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, ResponseD
         
         await _dbContext.Users.AddAsync(user, cancellationToken);
         
-        // Saved first so user.Id exists for the student/admission numbers.
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        // The details the student typed are stored right away in the Student table.
-        // The row stays inactive and has no class until an admin approves the registration.
         var student = new Student
         {
             UserId = user.Id,

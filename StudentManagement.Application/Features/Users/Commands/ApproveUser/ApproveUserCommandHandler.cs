@@ -38,11 +38,11 @@ public class ApproveUserCommandHandler : IRequestHandler<ApproveUserCommand, Res
         {
             return Fail("User is already approved");
         }
-
-        var hasProfile = await _context.Students.AnyAsync
-            (x => x.UserId == user.Id, cancellationToken);
         
-        if (hasProfile)
+        var student = await _context.Students.FirstOrDefaultAsync
+            (x => x.UserId == user.Id, cancellationToken);
+
+        if (student != null && (student.IsActive || student.SchoolClassId != null))
         {
             return Fail("This user already has a student profile. Use the activate endpoint to re-enable the account");
         }
@@ -72,24 +72,32 @@ public class ApproveUserCommandHandler : IRequestHandler<ApproveUserCommand, Res
         user.IsActive = true;
         user.UpdatedAt = DateTime.UtcNow;
 
-        var student = new Student
-        {
-            UserId = user.Id,
-            Email = user.Email,
-            FirstName = dto.FirstName.Trim(),
-            LastName = dto.LastName.Trim(),
-            StudentNumber = $"STU-{user.Id:D5}",
-            Gender = dto.Gender,
-            AdmissionNumber = $"ADM-{user.Id:D5}",
-            Address = dto.Address,
-            SchoolClassId = dto.SchoolClassId,
-            EnrollmentDate = DateTime.UtcNow,
-            PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim(),
-            DateOfBirth = dto.DateOfBirth,
-            IsActive = true
-        };
+        var firstName = dto.FirstName.Trim();
+        var lastName = dto.LastName.Trim();
+        var phone = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
 
-        await _context.Students.AddAsync(student, cancellationToken);
+        if (student == null)
+        {
+            student = new Student
+            {
+                UserId = user.Id,
+                Email = user.Email,
+                StudentNumber = $"STU-{user.Id:D5}",
+                AdmissionNumber = $"ADM-{user.Id:D5}",
+                EnrollmentDate = DateTime.UtcNow
+            };
+
+            await _context.Students.AddAsync(student, cancellationToken);
+        }
+
+        student.FirstName = firstName;
+        student.LastName = lastName;
+        student.Gender = dto.Gender;
+        student.Address = dto.Address.Trim();
+        student.PhoneNumber = phone;
+        student.DateOfBirth = dto.DateOfBirth;
+        student.SchoolClassId = dto.SchoolClassId;
+        student.IsActive = true;
         await _context.SaveChangesAsync(cancellationToken);
 
         return new ResponseDto<RegisterResponseDto>
