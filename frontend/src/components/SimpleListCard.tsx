@@ -24,7 +24,7 @@ export function SimpleListCard<T>({ title, query, itemKey, renderItem, emptyTitl
 
     return (
         <Card className="overflow-hidden">
-            <h2 className="px-6 pb-2 pt-5 text-xl text-slate-900">{title}</h2>
+            <h2 className="border-b border-slate-200/70 px-6 py-4 text-lg text-slate-900">{title}</h2>
             {isLoading ? (
                 <LoadingBlock />
             ) : isError ? (
@@ -32,9 +32,9 @@ export function SimpleListCard<T>({ title, query, itemKey, renderItem, emptyTitl
             ) : !data || data.length === 0 ? (
                 <EmptyState title={emptyTitle} hint={emptyHint} />
             ) : (
-                <ul className="px-2 pb-3">
+                <ul className="divide-y divide-slate-100 px-2 py-1">
                     {data.map((item) => (
-                        <li key={itemKey(item)} className="rounded-2xl px-4 py-3 text-sm transition-colors hover:bg-slate-50">
+                        <li key={itemKey(item)} className="rounded-xl px-4 py-3 text-sm transition-colors hover:bg-slate-50">
                             {renderItem(item)}
                         </li>
                     ))}

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
+import { Check } from "lucide-react";
 import { dateOfBirthError, maxLengthError, todayInput } from "../components/formRules";
 import { GENDER_OPTIONS } from "../components/genderOptions";
 import { api } from "../lib/api";
 import { useApiMutation } from "../lib/hooks";
 import type { Gender } from "../lib/types";
 import { emailError, firstError, passwordError, requiredError, usernameError } from "../lib/validation";
-import { FormGrid, SelectField, TextField } from "../ui/forms";
+import { FormGrid, PasswordStrength, SelectField, TextField } from "../ui/forms";
 import { Button } from "../ui/primitives";
 import { AuthLayout } from "./AuthLayout";
 
@@ -80,23 +82,35 @@ export function RegisterPage() {
     if (done) {
         return (
             <AuthLayout title="Registration received">
-                <p className="text-sm text-slate-600">
-                    Thank you. An administrator must approve your account before you can log in. Please check back
-                    later.
-                </p>
-                <Link
-                    to="/login"
-                    className="mt-5 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-700"
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                    className="rounded-card border border-slate-200/80 bg-surface p-6 shadow-card"
                 >
-                    Back to log in
-                </Link>
+                    <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 0.15, type: "spring", stiffness: 380, damping: 16 }}
+                        className="tone-green flex h-12 w-12 items-center justify-center rounded-full"
+                    >
+                        <Check className="h-6 w-6" />
+                    </motion.span>
+                    <p className="mt-4 font-display text-lg font-semibold text-slate-900">An administrator will review your account</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                        You can log in as soon as it is approved. Please check back later.
+                    </p>
+                    <Link to="/login" className="mt-5 inline-block">
+                        <Button>Back to log in</Button>
+                    </Link>
+                </motion.div>
             </AuthLayout>
         );
     }
 
     return (
         <AuthLayout title="Create an account" subtitle="Students register here and wait for approval">
-            <form className="space-y-4" onSubmit={handleSubmit}>
+            <form className="space-y-5" onSubmit={handleSubmit}>
                 <FormGrid columns={2}>
                     <TextField
                         label="First name"
@@ -174,6 +188,7 @@ export function RegisterPage() {
                     hint="At least 8 characters, with an uppercase letter, a lowercase letter and a number."
                     error={submitted ? errors.password : undefined}
                 />
+                <PasswordStrength value={password} />
                 <TextField
                     label="Confirm password"
                     type="password"
@@ -189,7 +204,7 @@ export function RegisterPage() {
 
                 <p className="text-center text-sm text-slate-500">
                     Already have an account?{" "}
-                    <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+                    <Link to="/login" className="font-semibold text-link underline-offset-4 hover:underline">
                         Log in
                     </Link>
                 </p>

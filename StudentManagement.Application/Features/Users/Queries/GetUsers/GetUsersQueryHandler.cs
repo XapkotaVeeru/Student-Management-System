@@ -42,9 +42,14 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
         {
             var term = request.Search.Trim().ToLower();
 
+            // Matches the username, the email, or the name on the student / teacher profile.
             query = query.Where(x =>
                 x.Username.ToLower().Contains(term) ||
-                x.Email.ToLower().Contains(term));
+                x.Email.ToLower().Contains(term) ||
+                _dbContext.Students.Any(s => s.UserId == x.Id &&
+                                             (s.FirstName + " " + s.LastName).ToLower().Contains(term)) ||
+                _dbContext.Teachers.Any(t => t.UserId == x.Id &&
+                                             (t.FirstName + " " + t.LastName).ToLower().Contains(term)));
         }
 
         var result = await query
@@ -58,6 +63,16 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
                 UserRole = user.UserRole,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt,
+                FirstName = user.UserRole == UserRole.Student
+                    ? _dbContext.Students.Where(s => s.UserId == user.Id).Select(s => s.FirstName).FirstOrDefault()
+                    : user.UserRole == UserRole.Teacher
+                        ? _dbContext.Teachers.Where(t => t.UserId == user.Id).Select(t => t.FirstName).FirstOrDefault()
+                        : null,
+                LastName = user.UserRole == UserRole.Student
+                    ? _dbContext.Students.Where(s => s.UserId == user.Id).Select(s => s.LastName).FirstOrDefault()
+                    : user.UserRole == UserRole.Teacher
+                        ? _dbContext.Teachers.Where(t => t.UserId == user.Id).Select(t => t.LastName).FirstOrDefault()
+                        : null,
                 IsPendingApproval = user.UserRole == UserRole.Student && !user.IsActive &&
                                     !_dbContext.Students.Any(student => student.UserId == user.Id &&
                                                                         (student.IsActive || student.SchoolClassId != null)),

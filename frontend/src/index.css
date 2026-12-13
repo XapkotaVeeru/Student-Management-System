@@ -1,47 +1,187 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, sans-serif;
+/* Dark mode is switched by a "dark" class on <html> (see ui/theme.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Brand: ultramarine (replaces indigo everywhere in the app) */
-  --color-indigo-50: #eef1ff;
-  --color-indigo-100: #dde3ff;
-  --color-indigo-200: #bcc7ff;
-  --color-indigo-300: #8fa0ff;
-  --color-indigo-400: #5f76fa;
-  --color-indigo-500: #3f57f0;
-  --color-indigo-600: #2a41db;
-  --color-indigo-700: #2133b3;
-  --color-indigo-800: #1b2a8c;
-  --color-indigo-900: #141e66;
+/* ------------------------------------------------------------------------------------------
+   Design tokens
+   Colours that must change between light and dark are CSS variables on :root / .dark.
+   Tailwind's slate / indigo / red scales are re-pointed at those variables, so every
+   existing "text-slate-500", "bg-indigo-50", ... class follows the theme automatically.
+   ------------------------------------------------------------------------------------------ */
 
-  /* Neutrals: blue-tinted greys (replaces slate) */
-  --color-slate-50: #f3f5fb;
-  --color-slate-100: #e9ecf6;
-  --color-slate-200: #d9deec;
-  --color-slate-300: #bfc6da;
-  --color-slate-400: #8e97b3;
-  --color-slate-500: #667091;
-  --color-slate-600: #4b5474;
-  --color-slate-700: #343c5a;
-  --color-slate-800: #202745;
-  --color-slate-900: #111633;
+:root {
+  color-scheme: light;
 
-  /* Danger: tomato (replaces red) */
-  --color-red-50: #fff1ee;
-  --color-red-100: #ffdcd5;
-  --color-red-200: #ffbfb3;
-  --color-red-600: #ec4b35;
-  --color-red-700: #c93823;
+  --canvas: #f5f6fb;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+
+  /* Blue-tinted greys */
+  --slate-50: #f6f7fc;
+  --slate-100: #eceef7;
+  --slate-200: #dde1ee;
+  --slate-300: #c2c8dc;
+  --slate-400: #8f98b5;
+  --slate-500: #636d8f;
+  --slate-600: #4a5373;
+  --slate-700: #343c5a;
+  --slate-800: #1f2644;
+  --slate-900: #0f1432;
+
+  /* Brand: ultramarine */
+  --indigo-50: #eef1ff;
+  --indigo-100: #dde3ff;
+  --indigo-200: #bcc7ff;
+  --indigo-300: #8fa0ff;
+  --indigo-400: #5f76fa;
+  --indigo-500: #3f57f0;
+  --indigo-600: #2a41db;
+  --indigo-700: #2133b3;
+  --indigo-800: #1b2a8c;
+  --indigo-900: #141e66;
+  --link: #2133b3;
+
+  /* Danger */
+  --red-50: #fff1ee;
+  --red-100: #ffdcd5;
+  --red-200: #ffbfb3;
+  --red-600: #ec4b35;
+  --red-700: #c93823;
+
+  --sun-soft: #fff3c7;
+
+  /* Status tones (badges, avatars) */
+  --tone-gray-bg: #eceef7;
+  --tone-gray-fg: #343c5a;
+  --tone-blue-bg: #e1efff;
+  --tone-blue-fg: #0b4a8f;
+  --tone-green-bg: #dbf4e7;
+  --tone-green-fg: #0a6a44;
+  --tone-red-bg: #ffe3dd;
+  --tone-red-fg: #b3321f;
+  --tone-amber-bg: #fff0c2;
+  --tone-amber-fg: #744d00;
+  --tone-pink-bg: #ffe1ec;
+  --tone-pink-fg: #a3204c;
+
+  --shadow-card-value: 0 1px 2px rgb(15 20 50 / 0.04), 0 8px 24px -14px rgb(15 20 50 / 0.16);
+  --shadow-pop-value: 0 0 0 1px rgb(15 20 50 / 0.05), 0 18px 40px -12px rgb(15 20 50 / 0.28);
+  --shadow-lift-value: 0 1px 2px rgb(15 20 50 / 0.06), 0 16px 32px -16px rgb(15 20 50 / 0.3);
+  --scrim: rgb(13 18 48 / 0.5);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: #0a0d1f;
+  --surface: #121631;
+  --surface-raised: #181d3b;
+
+  --slate-50: #171b38;
+  --slate-100: #1e2344;
+  --slate-200: #2b3157;
+  --slate-300: #3d4573;
+  --slate-400: #7b84ac;
+  --slate-500: #98a1c4;
+  --slate-600: #b2bad8;
+  --slate-700: #cbd1e9;
+  --slate-800: #e2e6f5;
+  --slate-900: #f3f5fc;
+
+  --indigo-50: #181f55;
+  --indigo-100: #20296b;
+  --indigo-200: #2f3b92;
+  --indigo-300: #6f82ff;
+  --indigo-400: #8493ff;
+  --indigo-500: #4f67f6;
+  --indigo-600: #4a62f4;
+  --indigo-700: #a8b5ff;
+  --indigo-800: #c3ccff;
+  --indigo-900: #dde2ff;
+  --link: #a8b5ff;
+
+  --red-50: #3a1a21;
+  --red-100: #4b1f27;
+  --red-200: #6e2c33;
+  --red-600: #ff6a52;
+  --red-700: #ff9c8c;
+
+  --sun-soft: #3d3110;
+
+  --tone-gray-bg: #232850;
+  --tone-gray-fg: #cbd1e9;
+  --tone-blue-bg: #11304f;
+  --tone-blue-fg: #8dc5ff;
+  --tone-green-bg: #0e3a2b;
+  --tone-green-fg: #6fdcaa;
+  --tone-red-bg: #4a1f21;
+  --tone-red-fg: #ffb2a4;
+  --tone-amber-bg: #43340d;
+  --tone-amber-fg: #ffd666;
+  --tone-pink-bg: #4a1d31;
+  --tone-pink-fg: #ffadc9;
+
+  --shadow-card-value: 0 0 0 1px rgb(255 255 255 / 0.02), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+  --shadow-pop-value: 0 0 0 1px rgb(255 255 255 / 0.06), 0 22px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-lift-value: 0 0 0 1px rgb(255 255 255 / 0.04), 0 18px 36px -16px rgb(0 0 0 / 0.7);
+  --scrim: rgb(4 6 20 / 0.66);
+}
+
+@theme inline {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+
+  --color-indigo-50: var(--indigo-50);
+  --color-indigo-100: var(--indigo-100);
+  --color-indigo-200: var(--indigo-200);
+  --color-indigo-300: var(--indigo-300);
+  --color-indigo-400: var(--indigo-400);
+  --color-indigo-500: var(--indigo-500);
+  --color-indigo-600: var(--indigo-600);
+  --color-indigo-700: var(--indigo-700);
+  --color-indigo-800: var(--indigo-800);
+  --color-indigo-900: var(--indigo-900);
+
+  --color-red-50: var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-200: var(--red-200);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
 
   /* Named tokens */
-  --color-ink: #111633;
-  --color-canvas: #f3f5fb;
+  --color-ink: #0d1230;
+  --color-ink-soft: #171d44;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-link: var(--link);
   --color-sun: #ffc21a;
-  --color-sun-soft: #fff3c7;
+  --color-sun-soft: var(--sun-soft);
   --color-tomato: #ec4b35;
   --color-rose: #ff8fb1;
+  --color-leaf: #14a26c;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.25rem;
+
+  --shadow-card: var(--shadow-card-value);
+  --shadow-pop: var(--shadow-pop-value);
+  --shadow-lift: var(--shadow-lift-value);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
@@ -53,6 +193,8 @@ body,
 body {
   @apply bg-canvas text-slate-900 antialiased;
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -60,20 +202,64 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
+  font-optical-sizing: auto;
 }
 
 ::selection {
   background: var(--color-sun);
-  color: var(--color-ink);
+  color: #0d1230;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-indigo-400);
+  outline: 2px solid var(--color-indigo-400);
   outline-offset: 2px;
 }
 
-/* Skeleton loading blocks */
+/* Thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-300) transparent;
+}
+
+/* Numbers in tables and stats line up */
+table,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth theme change, only while the toggle is used (class added by ui/theme.tsx) */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    fill 0.25s ease,
+    stroke 0.25s ease !important;
+}
+
+/* ---- Status tones --------------------------------------------------------------------- */
+
+.tone-gray { background: var(--tone-gray-bg); color: var(--tone-gray-fg); }
+.tone-blue { background: var(--tone-blue-bg); color: var(--tone-blue-fg); }
+.tone-green { background: var(--tone-green-bg); color: var(--tone-green-fg); }
+.tone-red { background: var(--tone-red-bg); color: var(--tone-red-fg); }
+.tone-amber { background: var(--tone-amber-bg); color: var(--tone-amber-fg); }
+.tone-pink { background: var(--tone-pink-bg); color: var(--tone-pink-fg); }
+.tone-indigo { background: var(--color-indigo-600); color: #fff; }
+
+/* Avatar palettes: soft background, strong foreground */
+.av-0 { background: var(--indigo-100); color: var(--indigo-700); }
+.av-1 { background: var(--tone-amber-bg); color: var(--tone-amber-fg); }
+.av-2 { background: var(--tone-red-bg); color: var(--tone-red-fg); }
+.av-3 { background: var(--tone-blue-bg); color: var(--tone-blue-fg); }
+.av-4 { background: var(--tone-pink-bg); color: var(--tone-pink-fg); }
+.av-5 { background: var(--tone-green-bg); color: var(--tone-green-fg); }
+
+/* ---- Loading -------------------------------------------------------------------------- */
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;
@@ -81,24 +267,47 @@ h3 {
 }
 
 .skeleton {
-  background: linear-gradient(
-          90deg,
-          var(--color-slate-100) 25%,
-          var(--color-slate-50) 50%,
-          var(--color-slate-100) 75%
-  );
+  background: linear-gradient(90deg, var(--slate-100) 25%, var(--slate-50) 50%, var(--slate-100) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 8px;
 }
 
-/* Triangle shape used in the Bauhaus compositions */
+/* ---- Brand shapes --------------------------------------------------------------------- */
+
 .shape-triangle {
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+/* A slow pulse ring for "needs attention" dots */
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+.ping-soft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping-soft 2s var(--ease-out-quint) infinite;
+}
+
+/* Logo shapes drift apart a little when the brand is hovered */
+.logo-mark .l-circle,
+.logo-mark .l-square,
+.logo-mark .l-tri {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s var(--ease-out-quint);
+}
+.group\/brand:hover .logo-mark .l-circle { transform: translate(-1.5px, -1.5px) scale(1.06); }
+.group\/brand:hover .logo-mark .l-square { transform: translate(1.5px, -1.5px) rotate(8deg); }
+.group\/brand:hover .logo-mark .l-tri { transform: translate(0, 1.5px) rotate(-6deg); }
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
+  .skeleton { animation: none; }
+  .ping-soft::after { animation: none; }
+  .logo-mark * { transition: none !important; }
 }

@@ -29,9 +29,9 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
     return (
         <AnimatePresence>
             {open && (
-                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8">
+                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8 sm:pt-[9vh]">
                     <motion.div
-                        className="fixed inset-0 bg-ink/50 backdrop-blur-[2px]"
+                        className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -41,27 +41,21 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
                         role="dialog"
                         aria-modal="true"
                         aria-label={title}
-                        initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                        initial={{ opacity: 0, y: 20, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
                         className={cn(
-                            "relative z-10 w-full overflow-hidden rounded-3xl bg-white shadow-2xl",
+                            "relative z-10 w-full overflow-hidden rounded-sheet border border-slate-200/70 bg-surface-raised shadow-pop",
                             wide ? "max-w-2xl" : "max-w-md",
                         )}
                     >
-                        {/* The three brand colours as a stripe */}
-                        <div className="flex h-1.5" aria-hidden="true">
-                            <span className="flex-1 bg-indigo-600" />
-                            <span className="flex-1 bg-sun" />
-                            <span className="flex-1 bg-tomato" />
-                        </div>
-                        <div className="flex items-center justify-between px-6 pb-2 pt-5">
-                            <h2 className="text-2xl text-slate-900">{title}</h2>
+                        <div className="flex items-start justify-between gap-4 px-6 pb-1 pt-5">
+                            <h2 className="text-xl text-slate-900">{title}</h2>
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink"
+                                className="-mr-2 -mt-1 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                                 aria-label="Close"
                             >
                                 <X className="h-5 w-5" />
@@ -69,7 +63,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
                         </div>
                         <div className="px-6 pb-6 pt-3">{children}</div>
                         {footer && (
-                            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
+                            <div className="flex justify-end gap-2 border-t border-slate-200/70 bg-slate-50 px-6 py-4">
                                 {footer}
                             </div>
                         )}
@@ -117,7 +111,7 @@ export function ConfirmDialog({
                 </>
             }
         >
-            <p className="text-sm text-slate-600">{message}</p>
+            <p className="text-sm leading-relaxed text-slate-600">{message}</p>
         </Modal>
     );
 }

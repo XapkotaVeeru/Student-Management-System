@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
+import { CircleAlert, Lock, User } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { homePathFor } from "../auth/roles";
 import { errorMessage } from "../lib/api";
@@ -42,15 +44,23 @@ export function LoginPage() {
 
     return (
         <AuthLayout title="Welcome back" subtitle="Log in to see your classes, marks and results.">
-            <form className="space-y-4" onSubmit={(e: FormEvent) => void handleSubmit(e)}>
+            <form className="space-y-5" onSubmit={(e: FormEvent) => void handleSubmit(e)}>
                 {error && (
-                    <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <motion.div
+                        role="alert"
+                        initial={{ opacity: 0, x: 0 }}
+                        animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
+                        transition={{ duration: 0.4 }}
+                        className="tone-red flex items-start gap-2 rounded-control px-3 py-2.5 text-sm font-medium"
+                    >
+                        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                         {error}
-                    </div>
+                    </motion.div>
                 )}
 
                 <TextField
                     label="Username"
+                    icon={<User />}
                     value={username}
                     onChange={setUsername}
                     autoComplete="username"
@@ -58,6 +68,7 @@ export function LoginPage() {
                 />
                 <TextField
                     label="Password"
+                    icon={<Lock />}
                     type="password"
                     value={password}
                     onChange={setPassword}
@@ -71,7 +82,7 @@ export function LoginPage() {
 
                 <p className="text-center text-sm text-slate-500">
                     New student?{" "}
-                    <Link to="/register" className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-800">
+                    <Link to="/register" className="font-semibold text-link underline-offset-4 hover:underline">
                         Create an account
                     </Link>
                 </p>

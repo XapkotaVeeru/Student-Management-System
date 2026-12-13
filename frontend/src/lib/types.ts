@@ -38,6 +38,9 @@ export interface UserDto {
     userRole: Role;
     createdAt: string;
     updatedAt: string;
+    // Set by the users list from the student / teacher profile. Missing for admins, who have no profile.
+    firstName?: string | null;
+    lastName?: string | null;
     // Set by the users list: true for a student registration that is waiting for approval.
     isPendingApproval?: boolean;
 }

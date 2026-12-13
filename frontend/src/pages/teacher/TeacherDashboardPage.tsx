@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ClipboardCheck, PenLine, RotateCcw } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
 import { SimpleListCard } from "../../components/SimpleListCard";
 import { StatCard } from "../../components/StatCard";
@@ -27,6 +28,7 @@ export function TeacherDashboardPage() {
 
             <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
+                    icon={<ClipboardCheck />}
                     label="Rejected marks"
                     value={rejectedCount}
                     hint="Correct them and submit again"
@@ -35,6 +37,7 @@ export function TeacherDashboardPage() {
                     attention={(rejectedCount ?? 0) > 0}
                 />
                 <StatCard
+                    icon={<PenLine />}
                     label="Draft marks"
                     value={draftCount}
                     hint="Entered but not submitted yet"
@@ -43,6 +46,7 @@ export function TeacherDashboardPage() {
                     attention={(draftCount ?? 0) > 0}
                 />
                 <StatCard
+                    icon={<RotateCcw />}
                     label="Re-exams waiting for a mark"
                     value={reExamCount}
                     hint="Approved by the administrator"
@@ -62,10 +66,10 @@ export function TeacherDashboardPage() {
                     renderItem={(schoolClass) => (
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="font-medium text-slate-900">{schoolClass.className}</p>
+                                <p className="font-semibold text-slate-900">{schoolClass.className}</p>
                                 <p className="text-xs text-slate-500">Academic year {schoolClass.academicYear}</p>
                             </div>
-                            <Link to="/teacher/students" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white">
+                            <Link to="/teacher/students" className="rounded-control bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white">
                                 Students
                             </Link>
                         </div>
@@ -81,7 +85,7 @@ export function TeacherDashboardPage() {
                         <div className="flex items-center gap-3">
                             <SubjectGlyph name={subject.subjectName} />
                             <p className="flex-1 font-semibold text-slate-900">{subject.subjectName}</p>
-                            <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs text-slate-600">{subject.subjectCode}</span>
+                            <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-600">{subject.subjectCode}</span>
                         </div>
                     )}
                 />

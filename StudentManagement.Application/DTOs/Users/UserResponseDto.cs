@@ -11,6 +11,9 @@ public class UserResponseDto
     public UserRole UserRole { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    // Only filled in by the users list. Taken from the student or teacher profile.
+    // Null for administrators (they have no profile) and for profiles that have no name yet.
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
 

@@ -1,7 +1,7 @@
 import { cn } from "../ui/cn";
 import type { Column } from "../ui/DataTable";
-import { DataTable } from "../ui/DataTable";
-import { Card, ErrorBlock, LoadingBlock } from "../ui/primitives";
+import { DataTable, TableSkeleton } from "../ui/DataTable";
+import { Card, ErrorBlock } from "../ui/primitives";
 
 // The part of a query result a plain (not paged) list needs.
 interface ListQuery<T> {
@@ -28,9 +28,9 @@ export function ListTable<T>({ query, columns, rowKey, emptyTitle, emptyHint, ro
     const { data, isLoading, isFetching, isError, error, refetch } = query;
 
     return (
-        <Card className={cn(isFetching && !isLoading && "opacity-70 transition-opacity")}>
+        <Card className={cn("overflow-hidden", isFetching && !isLoading && "opacity-70 transition-opacity")}>
             {isLoading ? (
-                <LoadingBlock />
+                <TableSkeleton columns={columns.length} />
             ) : isError ? (
                 <ErrorBlock message={error?.message ?? "Could not load data"} onRetry={() => void refetch()} />
             ) : (
