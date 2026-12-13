@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Application.Interfaces;
 
-namespace StudentManagement.Infrastructure.BackgroundServices;
+namespace StudentManagement.Infrastructure.BackgroundJobs;
 
 public abstract class AccountDecisionEmailJob(IApplicationDbContext db, IEmailSender email)
 {

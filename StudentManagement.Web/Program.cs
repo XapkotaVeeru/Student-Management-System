@@ -2,18 +2,21 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
-using Serilog.Events;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
+using Serilog.Events;
 using Student_Management_System.Middleware;
 using StudentManagement.Application.Interfaces;
 using StudentManagement.Application.Services;
 using StudentManagement.Domain.Entities;
 using StudentManagement.Domain.Enums;
+using StudentManagement.Infrastructure.BackgroundJobs;
 using StudentManagement.Infrastructure.BackgroundServices;
 using StudentManagement.Infrastructure.Data;
 using StudentManagement.Infrastructure.Services;
@@ -34,7 +37,9 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
         "Set it with user-secrets (development) or the Jwt__Key environment variable.");
 }
 
-if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
         "ConnectionStrings:DefaultConnection is missing. " +
@@ -42,9 +47,7 @@ if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Default
 }
 
 builder.Services.AddDbContext<StudentManagementDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IApplicationDbContext>(
     provider => provider.GetRequiredService<StudentManagementDbContext>());
@@ -52,8 +55,7 @@ builder.Services.AddScoped<IApplicationDbContext>(
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
 builder.Services.AddHttpContextAccessor();
@@ -69,10 +71,8 @@ builder.Services.AddMediatR(cfg =>
     cfg.AddOpenBehavior(typeof(StudentManagement.Application.Behaviors.ValidationBehavior<,>));
 });
 
-builder.Services.AddExceptionHandler<Student_Management_System.Middleware.ValidationExceptionHandler>();
-
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<DbUpdateExceptionHandler>();
-
 builder.Services.AddProblemDetails();
 
 builder.Services.AddSwaggerGen(options =>
@@ -90,21 +90,30 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityRequirement(document =>
         new OpenApiSecurityRequirement
         {
-            [new OpenApiSecuritySchemeReference("Bearer", document)]
-                = []
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
         });
 });
 
-
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
 builder.Services.AddScoped<PasswordService>();
-
 builder.Services.AddScoped<IAuthService, AuthService>();
-
 builder.Services.AddScoped<IUserService, UserService>();
-
 builder.Services.AddScoped<IJwtService, JwtService>();
+
+// Hangfire
+builder.Services.AddHangfire(config => config.UsePostgreSqlStorage(options =>
+    options.UseNpgsqlConnection(connectionString)));
+builder.Services.AddHangfireServer(options => options.WorkerCount = 2);
+
+if (string.IsNullOrWhiteSpace(builder.Configuration["Email:ApiKey"]))
+    builder.Services.AddScoped<IEmailSender, LoggingEmailSender>();
+else
+    builder.Services.AddHttpClient<IEmailSender, BrevoEmailSender>();
+
+builder.Services.AddScoped<INotificationQueue, NotificationQueue>();
+builder.Services.AddScoped<AccountDecisionEmailJob>();
+builder.Services.AddScoped<AdminDigestJob>();
+builder.Services.AddScoped<TeacherDigestJob>();
 
 builder.Services
     .AddAuthentication("Bearer")
@@ -116,17 +125,12 @@ builder.Services
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    builder.Configuration["Jwt:Key"] ?? ""
-                )
-            )
+                Encoding.UTF8.GetBytes(jwtKey))
         };
-        
+
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
@@ -154,8 +158,7 @@ builder.Services
     });
 
 builder.Services.AddHostedService<RefreshTokenCleanupService>();
-
-builder.Services.AddHostedService<AccessLogCleanupService>();  
+builder.Services.AddHostedService<AccessLogCleanupService>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -184,16 +187,12 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider
-        .GetRequiredService<StudentManagementDbContext>();
-
-    var passwordService = scope.ServiceProvider
-        .GetRequiredService<PasswordService>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<StudentManagementDbContext>();
+    var passwordService = scope.ServiceProvider.GetRequiredService<PasswordService>();
 
     await dbContext.Database.MigrateAsync();
 
-    var adminExists = await dbContext.Users
-        .AnyAsync(x => x.UserRole == UserRole.Admin);
+    var adminExists = await dbContext.Users.AnyAsync(x => x.UserRole == UserRole.Admin);
 
     if (!adminExists)
     {
@@ -218,47 +217,53 @@ using (var scope = app.Services.CreateScope())
         };
 
         dbContext.Users.Add(admin);
-
         await dbContext.SaveChangesAsync();
     }
-
-    app.UseForwardedHeaders();
-
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseSwagger();
-        app.UseSwaggerUI();
-    }
-
-    app.UseMiddleware<AccessLogMiddleware>();
-
-    app.UseSerilogRequestLogging(options =>
-    {
-        options.GetLevel = (httpContext, elapsed, ex) =>
-            httpContext.Request.Path.StartsWithSegments("/health")
-                ? LogEventLevel.Verbose
-                : ex != null || httpContext.Response.StatusCode >= 500
-                    ? LogEventLevel.Error
-                    : LogEventLevel.Information;
-    });
-
-    app.UseExceptionHandler();
-
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseHttpsRedirection();
-    }
-
-    app.UseCors("Frontend");
-
-    app.UseAuthentication();
-
-    app.UseAuthorization();
-
-    app.MapControllers();
-
-    app.MapHealthChecks("/health");
-
-    app.Run();
 }
-    
+
+app.UseForwardedHeaders();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseMiddleware<AccessLogMiddleware>();
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.GetLevel = (httpContext, elapsed, ex) =>
+        httpContext.Request.Path.StartsWithSegments("/health")
+            ? LogEventLevel.Verbose
+            : ex != null || httpContext.Response.StatusCode >= 500
+                ? LogEventLevel.Error
+                : LogEventLevel.Information;
+});
+
+app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseCors("Frontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard("/hangfire");
+}
+
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+var recurring = app.Services.GetRequiredService<IRecurringJobManager>();
+recurring.AddOrUpdate<AdminDigestJob>("admin-digest",
+    j => j.RunAsync(CancellationToken.None), Cron.Daily(3, 15));
+recurring.AddOrUpdate<TeacherDigestJob>("teacher-digest",
+    j => j.RunAsync(CancellationToken.None), Cron.Daily(3, 15));
+
+app.Run();

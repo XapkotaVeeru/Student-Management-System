@@ -1,5 +1,6 @@
 using Hangfire;
 using StudentManagement.Application.Interfaces;
+using StudentManagement.Infrastructure.BackgroundJobs;
 
 namespace StudentManagement.Infrastructure.BackgroundServices;
 
