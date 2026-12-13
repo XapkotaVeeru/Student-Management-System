@@ -42,7 +42,6 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, ResponseDto<P
         {
             var term = request.Search.Trim().ToLower();
 
-            // Matches the username, the email, or the name on the student / teacher profile.
             query = query.Where(x =>
                 x.Username.ToLower().Contains(term) ||
                 x.Email.ToLower().Contains(term) ||

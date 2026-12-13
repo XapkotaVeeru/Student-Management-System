@@ -55,8 +55,11 @@ public class ApproveUserCommandHandler : IRequestHandler<ApproveUserCommand, Res
                 Message = "User was not approved. The account remains inactive",
                 Data = new RegisterResponseDto
                 {
-                    UserId = user.Id, Email = user.Email, Username = user.Username,
-                    IsActive = user.IsActive, Message = "Your registration was not approved"
+                    UserId = user.Id,
+                    Email = user.Email,
+                    Username = user.Username,
+                    IsActive = user.IsActive,
+                    Message = "Your registration was not approved"
                 }
             };
         }
