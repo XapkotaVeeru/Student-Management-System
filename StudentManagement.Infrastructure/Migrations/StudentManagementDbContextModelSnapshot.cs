@@ -225,6 +225,42 @@ namespace StudentManagement.Infrastructure.Migrations
                     b.ToTable("MarkApprovals");
                 });
 
+            modelBuilder.Entity("StudentManagement.Domain.Entities.Notice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("SchoolClassId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("SchoolClassId");
+
+                    b.ToTable("Notices");
+                });
+
             modelBuilder.Entity("StudentManagement.Domain.Entities.ReExamApplication", b =>
                 {
                     b.Property<int>("Id")
@@ -714,6 +750,20 @@ namespace StudentManagement.Infrastructure.Migrations
                         .HasForeignKey("ExamMarkId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("StudentManagement.Domain.Entities.Notice", b =>
+                {
+                    b.HasOne("StudentManagement.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudentManagement.Domain.Entities.SchoolClass", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolClassId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("StudentManagement.Domain.Entities.ReExamApplication", b =>
