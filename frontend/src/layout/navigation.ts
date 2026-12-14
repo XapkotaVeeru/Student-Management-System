@@ -21,6 +21,7 @@ export const NAV: Record<Role, NavItem[]> = {
         { to: "/admin/marks", label: "Marks review" },
         { to: "/admin/re-exams", label: "Re-exams" },
         { to: "/admin/promotions", label: "Promotions" },
+        { to: "/admin/notices", label: "Notices" },
     ],
     Teacher: [
         { to: "/teacher", label: "Dashboard", end: true, group: "Overview" },
@@ -29,6 +30,7 @@ export const NAV: Record<Role, NavItem[]> = {
         { to: "/teacher/marks", label: "My marks" },
         { to: "/teacher/re-exams", label: "Re-exams" },
         { to: "/teacher/profile", label: "Profile", group: "Account" },
+        { to: "/teacher/notices", label: "Notices" },
     ],
     Student: [
         { to: "/student", label: "My profile", end: true, group: "Overview" },
@@ -37,5 +39,6 @@ export const NAV: Record<Role, NavItem[]> = {
         { to: "/student/exams", label: "Exams" },
         { to: "/student/re-exams", label: "Re-exam applications", group: "Requests" },
         { to: "/student/promotions", label: "Promotions" },
+        { to: "/student/notices", label: "Notices" },
     ],
 };

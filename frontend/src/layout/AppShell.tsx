@@ -64,6 +64,7 @@ const ICONS: Record<string, ReactNode> = {
     "Re-exam applications": <RotateCcw />,
     Promotions: <TrendingUp />,
     Results: <Award />,
+    Notices: <Megaphone />,
 };
 
 function iconFor(label: string): ReactNode {

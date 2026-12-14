@@ -240,3 +240,11 @@ export interface ClassSubjectDto {
     subjectName: string;
     subjectCode: string;
 }
+
+export interface NoticeDto {
+    id: number;
+    title: string;
+    message: string;
+    schoolClassId: number | null;
+    createdAt: string;
+}
