@@ -13,16 +13,14 @@ public class CreateNoticeCommandHandler
     private readonly ICurrentUserService _current;
 
     public CreateNoticeCommandHandler(
-        IApplicationDbContext db,
-        ICurrentUserService current)
+        IApplicationDbContext db, ICurrentUserService current)
     {
         _db = db;
         _current = current;
     }
 
     public async Task<ResponseDto<int>> Handle(
-        CreateNoticeCommand command,
-        CancellationToken ct)
+        CreateNoticeCommand command, CancellationToken ct)
     {
         var dto = command.Request;
 
@@ -30,11 +28,7 @@ public class CreateNoticeCommandHandler
             !await _db.SchoolClasses.AnyAsync(
                 x => x.Id == dto.SchoolClassId && x.IsActive, ct))
         {
-            return new()
-            {
-                Status = false,
-                Message = "School class not found or inactive"
-            };
+            return new() { Status = false, Message = "School class not found or inactive" };
         }
 
         var notice = new Notice
@@ -42,6 +36,7 @@ public class CreateNoticeCommandHandler
             Title = dto.Title.Trim(),
             Message = dto.Message.Trim(),
             SchoolClassId = dto.SchoolClassId,
+            Audience = dto.Audience,
             CreatedByUserId = _current.UserId!.Value,
             CreatedAt = DateTime.UtcNow
         };
@@ -49,11 +44,6 @@ public class CreateNoticeCommandHandler
         _db.Notices.Add(notice);
         await _db.SaveChangesAsync(ct);
 
-        return new()
-        {
-            Status = true,
-            Message = "Notice posted",
-            Data = notice.Id
-        };
+        return new() { Status = true, Message = "Notice posted", Data = notice.Id };
     }
 }
