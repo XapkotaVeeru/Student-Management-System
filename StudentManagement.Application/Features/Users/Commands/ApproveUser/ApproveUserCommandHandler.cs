@@ -46,12 +46,30 @@ public class ApproveUserCommandHandler
 
         if (!dto.IsApproved)
         {
-            _notifications.AccountDecision(user.Id, approved: false);
+            var response = new RegisterResponseDto
+            {
+                UserId = user.Id,
+                Email = user.Email,
+                Username = user.Username,
+                IsActive = false,
+                Message = "Your registration was not approved"
+            };
 
-            return Success(user, "User was not approved. The account remains inactive",
-                "Your registration was not approved");
+            if (student != null)
+                _context.Students.Remove(student);
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            _notifications.AccountRejected(response.Email, response.Username);
+
+            return new ResponseDto<RegisterResponseDto>
+            {
+                Status = true,
+                Message = "Registration rejected and account deleted",
+                Data = response
+            };
         }
-
         var classExists = await _context.SchoolClasses.AnyAsync(
             x => x.Id == dto.SchoolClassId && x.IsActive, cancellationToken);
 

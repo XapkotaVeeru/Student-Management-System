@@ -17,4 +17,9 @@ public class AccountDecisionEmailJob(IApplicationDbContext db, IEmailSender emai
         await email.SendAsync(user.Email, "Your registration",
             $"Hello {user.Username},\n\n{result}", ct);
     }
+    
+    public Task RunRejectedAsync(string to, string username, CancellationToken ct) =>
+        email.SendAsync(to, "Your registration",
+            $"Hello {username},\n\nYour registration was not approved. " +
+            "Please contact the school office.", ct);
 }

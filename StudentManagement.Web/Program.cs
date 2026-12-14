@@ -100,7 +100,6 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 
-// Hangfire
 builder.Services.AddHangfire(config => config.UsePostgreSqlStorage(options =>
     options.UseNpgsqlConnection(connectionString)));
 builder.Services.AddHangfireServer(options => options.WorkerCount = 2);
