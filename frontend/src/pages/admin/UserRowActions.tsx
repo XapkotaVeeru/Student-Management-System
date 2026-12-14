@@ -35,7 +35,7 @@ export function UserRowActions({ user, isSelf, isPendingApproval }: UserRowActio
     const rejectMutation = useApiMutation<void, unknown>(
         () => api.put<unknown>(`/user/${user.id}/approve`, REJECT_BODY),
         {
-            success: `Registration from ${user.username} was rejected. The account stays inactive.`,
+            success: `Registration from ${user.username} was rejected and the account was deleted.`,
             invalidate: ["/user"],
             onDone: () => setRejectOpen(false),
         },
@@ -78,7 +78,7 @@ export function UserRowActions({ user, isSelf, isPendingApproval }: UserRowActio
             <ConfirmDialog
                 open={rejectOpen}
                 title="Reject registration"
-                message={`Reject the registration from ${user.username}? The account stays inactive and they cannot log in. You can still approve it later.`}
+                message={`Reject the registration from ${user.username}? The account will be permanently deleted. They would need to register again.`}
                 confirmLabel="Reject"
                 danger
                 loading={rejectMutation.isPending}
