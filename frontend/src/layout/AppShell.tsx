@@ -14,6 +14,7 @@ import {
     KeyRound,
     LayoutDashboard,
     LogOut,
+    Megaphone,
     Menu,
     Monitor,
     Moon,
