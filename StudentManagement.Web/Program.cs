@@ -17,7 +17,6 @@ using StudentManagement.Application.Services;
 using StudentManagement.Domain.Entities;
 using StudentManagement.Domain.Enums;
 using StudentManagement.Infrastructure.BackgroundJobs;
-using StudentManagement.Infrastructure.BackgroundServices;
 using StudentManagement.Infrastructure.Data;
 using StudentManagement.Infrastructure.Services;
 
@@ -95,6 +94,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<RefreshTokenCleanupJob>();
+builder.Services.AddScoped<AccessLogCleanupJob>();
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -155,9 +156,6 @@ builder.Services
             }
         };
     });
-
-builder.Services.AddHostedService<RefreshTokenCleanupService>();
-builder.Services.AddHostedService<AccessLogCleanupService>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -264,5 +262,9 @@ recurring.AddOrUpdate<AdminDigestJob>("admin-digest",
     j => j.RunAsync(CancellationToken.None), Cron.Daily(3, 15));
 recurring.AddOrUpdate<TeacherDigestJob>("teacher-digest",
     j => j.RunAsync(CancellationToken.None), Cron.Daily(3, 15));
+recurring.AddOrUpdate<RefreshTokenCleanupJob>("refresh-token-cleanup",
+    j => j.RunAsync(CancellationToken.None), Cron.Hourly());
+recurring.AddOrUpdate<AccessLogCleanupJob>("access-log-cleanup",
+    j => j.RunAsync(CancellationToken.None), Cron.Daily(7,15));
 
 app.Run();
