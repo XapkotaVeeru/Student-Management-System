@@ -247,4 +247,5 @@ export interface NoticeDto {
     message: string;
     schoolClassId: number | null;
     createdAt: string;
+    audience: "Everyone" | "Students" | "Teachers";
 }

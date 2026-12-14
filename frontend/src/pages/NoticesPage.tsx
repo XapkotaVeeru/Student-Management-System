@@ -55,8 +55,9 @@ export function NoticesPage() {
                         <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{notice.message}</p>
                         <p className="mt-3 text-xs text-slate-500">
                             {formatDateTime(notice.createdAt)} ·{" "}
+                            {notice.audience} ·{" "}
                             {notice.schoolClassId === null ? (
-                                "Everyone"
+                                "All classes"
                             ) : isAdmin ? (
                                 <ClassName id={notice.schoolClassId} />
                             ) : (
@@ -86,12 +87,14 @@ interface NoticeVars {
     title: string;
     message: string;
     schoolClassId: number | null;
+    audience: string;
 }
 
 function NoticeFormModal({ onClose }: { onClose: () => void }) {
     const [title, setTitle] = useState("");
     const [message, setMessage] = useState("");
-    const [audience, setAudience] = useState("all");
+    const [audience, setAudience] = useState("Everyone");
+    const [classId, setClassId] = useState("all");
     const classes = useActiveClasses();
 
     const mutation = useApiMutation<NoticeVars, unknown>(
@@ -118,7 +121,8 @@ function NoticeFormModal({ onClose }: { onClose: () => void }) {
                             mutation.mutate({
                                 title: title.trim(),
                                 message: message.trim(),
-                                schoolClassId: audience === "all" ? null : Number(audience),
+                                schoolClassId: classId === "all" ? null : Number(classId),
+                                audience,
                             })
                         }
                     >
@@ -130,9 +134,15 @@ function NoticeFormModal({ onClose }: { onClose: () => void }) {
             <FormGrid>
                 <TextField label="Title" required value={title} onChange={setTitle}
                            hint="Up to 150 characters" />
-                <SelectField label="Audience" value={audience} onChange={setAudience}
+                <SelectField label="Who can see it" value={audience} onChange={setAudience}
                              options={[
-                                 { value: "all", label: "Everyone" },
+                                 { value: "Everyone", label: "Everyone" },
+                                 { value: "Students", label: "Students only" },
+                                 { value: "Teachers", label: "Teachers only" },
+                             ]} />
+                <SelectField label="Class" value={classId} onChange={setClassId}
+                             options={[
+                                 { value: "all", label: "All classes" },
                                  ...classOptions(classes.data?.items ?? []),
                              ]} />
                 <TextAreaField label="Message" required rows={5} value={message}
