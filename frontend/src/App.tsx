@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import { AuthProvider } from "./auth/AuthContext";
 import { GuestOnly, HomeRedirect, RequireRole } from "./auth/guards";
 import { ROLES } from "./auth/roles";
@@ -52,6 +53,7 @@ export default function App() {
             </AuthProvider>
           </BrowserRouter>
         </ToastProvider>
+        <Analytics />
       </QueryClientProvider>
   );
 }
