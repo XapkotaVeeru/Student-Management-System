@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentManagement.Application.Interfaces;
 using StudentManagement.Domain.Enums;
 
-namespace StudentManagement.Infrastructure.BackgroundServices;
+namespace StudentManagement.Infrastructure.BackgroundJobs;
 
 public class AdminDigestJob(IApplicationDbContext db, IEmailSender email)
 {

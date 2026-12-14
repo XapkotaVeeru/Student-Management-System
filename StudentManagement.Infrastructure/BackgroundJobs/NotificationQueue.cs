@@ -1,8 +1,7 @@
 using Hangfire;
 using StudentManagement.Application.Interfaces;
-using StudentManagement.Infrastructure.BackgroundJobs;
 
-namespace StudentManagement.Infrastructure.BackgroundServices;
+namespace StudentManagement.Infrastructure.BackgroundJobs;
 
 public class NotificationQueue(IBackgroundJobClient jobs) : INotificationQueue
 {
