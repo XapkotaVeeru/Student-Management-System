@@ -3,7 +3,7 @@ using StudentManagement.Application.Interfaces;
 
 namespace StudentManagement.Infrastructure.BackgroundJobs;
 
-public abstract class AccountDecisionEmailJob(IApplicationDbContext db, IEmailSender email)
+public class AccountDecisionEmailJob(IApplicationDbContext db, IEmailSender email)
 {
     public async Task RunAsync(int userId, bool approved, CancellationToken ct)
     {
