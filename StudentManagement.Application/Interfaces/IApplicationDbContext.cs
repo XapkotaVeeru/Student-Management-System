@@ -36,4 +36,6 @@ public interface IApplicationDbContext
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     
     public DbSet<AccessLog> AccessLogs { get; set; }
+    
+    DbSet<Notice> Notices { get; }
 }
