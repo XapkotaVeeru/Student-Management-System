@@ -13,7 +13,7 @@
 :root {
   color-scheme: light;
 
-  --canvas: #f5f6fb;
+  --canvas: #fbf7ff;
   --surface: #ffffff;
   --surface-raised: #ffffff;
 
@@ -29,18 +29,18 @@
   --slate-800: #1f2644;
   --slate-900: #0f1432;
 
-  /* Brand: ultramarine */
-  --indigo-50: #eef1ff;
-  --indigo-100: #dde3ff;
-  --indigo-200: #bcc7ff;
-  --indigo-300: #8fa0ff;
-  --indigo-400: #5f76fa;
-  --indigo-500: #3f57f0;
-  --indigo-600: #2a41db;
-  --indigo-700: #2133b3;
-  --indigo-800: #1b2a8c;
-  --indigo-900: #141e66;
-  --link: #2133b3;
+  /* Brand: purple */
+  --indigo-50: #f5f0ff;
+  --indigo-100: #ebe0ff;
+  --indigo-200: #d5c1ff;
+  --indigo-300: #b794ff;
+  --indigo-400: #9b66ff;
+  --indigo-500: #8340f5;
+  --indigo-600: #6d28d9;
+  --indigo-700: #5b1fb8;
+  --indigo-800: #491894;
+  --indigo-900: #351170;
+  --link: #5b1fb8;
 
   /* Danger */
   --red-50: #fff1ee;
@@ -54,16 +54,16 @@
   /* Status tones (badges, avatars) */
   --tone-gray-bg: #eceef7;
   --tone-gray-fg: #343c5a;
-  --tone-blue-bg: #e1efff;
-  --tone-blue-fg: #0b4a8f;
-  --tone-green-bg: #dbf4e7;
-  --tone-green-fg: #0a6a44;
+  --tone-blue-bg: #d4f0ff;
+  --tone-blue-fg: #005a87;
+  --tone-green-bg: #cffaea;
+  --tone-green-fg: #046c4e;
   --tone-red-bg: #ffe3dd;
   --tone-red-fg: #b3321f;
-  --tone-amber-bg: #fff0c2;
-  --tone-amber-fg: #744d00;
-  --tone-pink-bg: #ffe1ec;
-  --tone-pink-fg: #a3204c;
+  --tone-amber-bg: #ffec99;
+  --tone-amber-fg: #704800;
+  --tone-pink-bg: #ffd6ec;
+  --tone-pink-fg: #a50f62;
 
   --shadow-card-value: 0 1px 2px rgb(15 20 50 / 0.04), 0 8px 24px -14px rgb(15 20 50 / 0.16);
   --shadow-pop-value: 0 0 0 1px rgb(15 20 50 / 0.05), 0 18px 40px -12px rgb(15 20 50 / 0.28);
@@ -89,17 +89,17 @@
   --slate-800: #e2e6f5;
   --slate-900: #f3f5fc;
 
-  --indigo-50: #181f55;
-  --indigo-100: #20296b;
-  --indigo-200: #2f3b92;
-  --indigo-300: #6f82ff;
-  --indigo-400: #8493ff;
-  --indigo-500: #4f67f6;
-  --indigo-600: #4a62f4;
-  --indigo-700: #a8b5ff;
-  --indigo-800: #c3ccff;
-  --indigo-900: #dde2ff;
-  --link: #a8b5ff;
+  --indigo-50: #2a1555;
+  --indigo-100: #361b6d;
+  --indigo-200: #4a2791;
+  --indigo-300: #a878ff;
+  --indigo-400: #b991ff;
+  --indigo-500: #8b4cf6;
+  --indigo-600: #7c3aed;
+  --indigo-700: #cdb2ff;
+  --indigo-800: #dccaff;
+  --indigo-900: #ece2ff;
+  --link: #cdb2ff;
 
   --red-50: #3a1a21;
   --red-100: #4b1f27;
@@ -161,17 +161,17 @@
   --color-red-700: var(--red-700);
 
   /* Named tokens */
-  --color-ink: #0d1230;
-  --color-ink-soft: #171d44;
+  --color-ink: #2e1065;
+  --color-ink-soft: #43178a;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-link: var(--link);
-  --color-sun: #ffc21a;
+  --color-sun: #ffd60a;
   --color-sun-soft: var(--sun-soft);
-  --color-tomato: #ec4b35;
-  --color-rose: #ff8fb1;
-  --color-leaf: #14a26c;
+  --color-tomato: #ff4d6d;
+  --color-rose: #ff5fb0;
+  --color-leaf: #00b894;
 
   --radius-control: 0.625rem;
   --radius-card: 1rem;
@@ -233,11 +233,11 @@ html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    fill 0.25s ease,
-    stroke 0.25s ease !important;
+          background-color 0.25s ease,
+          border-color 0.25s ease,
+          color 0.25s ease,
+          fill 0.25s ease,
+          stroke 0.25s ease !important;
 }
 
 /* ---- Status tones --------------------------------------------------------------------- */
@@ -310,4 +310,50 @@ html.theme-switching *::after {
   .skeleton { animation: none; }
   .ping-soft::after { animation: none; }
   .logo-mark * { transition: none !important; }
+}
+
+/* ---------- Party theme ---------- */
+:root { --title-a: #6d28d9; --title-b: #db2777; --title-c: #c2410c; }
+.dark { --title-a: #c4a1ff; --title-b: #ff8fc7; --title-c: #ffc266; }
+
+/* soft color glows behind the page */
+body {
+  background-image:
+          radial-gradient(circle at 15% 0%, rgb(255 95 176 / 0.16), transparent 40%),
+          radial-gradient(circle at 90% 10%, rgb(0 184 217 / 0.16), transparent 40%),
+          radial-gradient(circle at 60% 100%, rgb(255 204 0 / 0.16), transparent 45%);
+  background-attachment: fixed;
+}
+
+/* sidebar */
+nav[aria-label="Main"] {
+  background-image: linear-gradient(165deg, #3b0a75 0%, #1e1b6b 55%, #06446b 100%);
+}
+
+/* a different color for each menu icon */
+nav[aria-label="Main"] a:nth-of-type(6n+1) svg { color: #ff6b8a; }
+nav[aria-label="Main"] a:nth-of-type(6n+2) svg { color: #ffa63d; }
+nav[aria-label="Main"] a:nth-of-type(6n+3) svg { color: #ffe14d; }
+nav[aria-label="Main"] a:nth-of-type(6n+4) svg { color: #4ee6a8; }
+nav[aria-label="Main"] a:nth-of-type(6n+5) svg { color: #4fd1ff; }
+nav[aria-label="Main"] a:nth-of-type(6n) svg { color: #c79bff; }
+
+/* colored stripe on top of cards */
+main .rounded-card { border-top: 4px solid #ff4d6d; }
+main .rounded-card:nth-of-type(4n+2) { border-top-color: #ffa600; }
+main .rounded-card:nth-of-type(4n+3) { border-top-color: #00b894; }
+main .rounded-card:nth-of-type(4n) { border-top-color: #2f8cff; }
+
+/* gradient page titles */
+main h1 {
+  background-image: linear-gradient(90deg, var(--title-a), var(--title-b), var(--title-c));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+
+/* gradient main buttons */
+button.bg-indigo-600 {
+  background-image: linear-gradient(90deg, #6d28d9, #be185d);
 }
