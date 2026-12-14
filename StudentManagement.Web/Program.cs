@@ -265,6 +265,6 @@ recurring.AddOrUpdate<TeacherDigestJob>("teacher-digest",
 recurring.AddOrUpdate<RefreshTokenCleanupJob>("refresh-token-cleanup",
     j => j.RunAsync(CancellationToken.None), Cron.Hourly());
 recurring.AddOrUpdate<AccessLogCleanupJob>("access-log-cleanup",
-    j => j.RunAsync(CancellationToken.None), Cron.Daily(7,15));
+    j => j.RunAsync(CancellationToken.None), Cron.Daily(6,15));
 
 app.Run();

@@ -18,6 +18,8 @@ public class AccessLogCleanupJob(
             .ExecuteDeleteAsync(ct);
 
         if (count > 0)
-            logger.LogInformation("Deleted {Count} access log rows older than {Days} days.", count, RetentionDays);
+            logger.LogInformation(
+                "Deleted {Count} access log rows older than {Days} days.",
+                count, RetentionDays);
     }
 }
