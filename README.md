@@ -2,10 +2,11 @@
 
 A web application that runs the day-to-day academics of a school: who the students and teachers are,
 which classes and subjects exist, who teaches what, how exams are marked and approved, how results
-reach students, and how students move up to the next class.
+reach students, how students move up to the next class, and how the school announces news.
 
 It has three separate areas, one for each kind of user, and a strict approval workflow so that
-no mark reaches a student before an administrator has checked it.
+no mark reaches a student before an administrator has checked it. Email notifications and daily
+reminders run in the background.
 
 - [Overview](#overview)
 - [Features](#features)
@@ -21,7 +22,7 @@ no mark reaches a student before an administrator has checked it.
 - [API reference](#api-reference)
 - [Frontend guide](#frontend-guide)
 - [Security notes](#security-notes)
-- [Background jobs and logging](#background-jobs-and-logging)
+- [Background jobs, email and logging](#background-jobs-email-and-logging)
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
 
@@ -31,15 +32,16 @@ no mark reaches a student before an administrator has checked it.
 | --- | --- |
 | **Who it is for** | Schools that want to replace spreadsheets and paper with one system for classes, subjects, exams, marks, re-exams and promotions |
 | **Users** | Administrators, teachers and students, each with their own screens |
-| **Backend** | ASP.NET Core Web API (.NET 9) with PostgreSQL |
+| **Backend** | ASP.NET Core Web API (.NET 9) with PostgreSQL, Hangfire for background jobs |
 | **Frontend** | React 19 + TypeScript single-page app |
 | **Main idea** | Teachers enter marks, administrators review and publish them, students see only published results |
+| **Also included** | Notices for students and teachers, email notifications (optional), dark mode, a Ctrl+K command palette |
 
 ## Features
 
 ### Administrator
-- **Dashboard** with the numbers that need attention: registrations to approve, marks to review, re-exam applications to decide.
-- **Users**: create accounts, activate or deactivate them, reset passwords, and approve or reject student registrations (choosing the student's class).
+- **Dashboard** with the numbers that need attention: registrations to approve, marks to review, re-exam applications to decide. The same counts appear in the bell in the top bar.
+- **Users**: create accounts, activate or deactivate them, reset passwords, and approve or reject student registrations (choosing the student's class). The student is emailed the decision.
 - **Students and Teachers**: search, filter, view and edit profiles, activate or deactivate.
 - **Classes and Subjects**: create, edit, activate or deactivate.
 - **Academic setup**: link subjects to classes, then assign teachers to a subject of a class.
@@ -47,14 +49,16 @@ no mark reaches a student before an administrator has checked it.
 - **Marks review**: approve or reject submitted marks (a rejection needs a comment), and publish approved re-exam marks.
 - **Re-exam applications**: approve or reject what students apply for.
 - **Promotions**: promote a student to the next class. The server checks that the student has published, passing results for every subject.
+- **Notices**: post announcements to everyone, to students only or to teachers only, for all classes or for one class, and delete them.
 
 ### Teacher
-- **Dashboard** with their classes and subjects, and counts of rejected marks, draft marks and re-exams waiting for a mark.
+- **Dashboard** with their classes and subjects, and counts of rejected marks, draft marks and re-exams waiting for a mark (also shown in the bell in the top bar).
 - **Class students**: the students of the classes they teach.
 - **Enter marks**: pick an exam, a student and a subject, and save a mark as a draft.
 - **My marks**: edit drafts, correct rejected marks (the admin's comment is shown), and submit marks for review.
 - **Re-exams**: enter the new mark for re-exam applications the administrator approved.
 - **Profile**: update their own details.
+- **Notices**: the notices meant for teachers (for all classes, or for a class they teach).
 
 ### Student
 - **Profile**: see and update their own details.
@@ -63,16 +67,23 @@ no mark reaches a student before an administrator has checked it.
 - **Apply for re-exam** from a failed result, with a reason.
 - **Exams**: the published exams of their class.
 - **Re-exam applications** and **Promotions**: track their status.
+- **Notices**: the notices meant for students (for all classes, or for their own class).
+
+### Everyone
+- **Dark mode**: light, dark or follow the device. The choice is remembered in the browser.
+- **Command palette**: press `Ctrl+K` (`Cmd+K` on a Mac) to jump to any page.
+- **Change password** from the account menu.
+- A collapsible sidebar and a responsive layout.
 
 ## How the main workflows work
 
 ### Registration and approval
 
-1. A student registers on the sign-up page. The account is created **inactive** and has **no student profile** yet.
-2. An administrator opens **Users**, sees the registration marked "Awaiting approval", and approves it by entering the student's details and choosing a class. This creates the student profile and activates the account.
-3. Rejecting a registration leaves the account inactive. (The server does not record a "rejected" state.)
+1. A student registers on the sign-up page and fills in their details (name, date of birth, gender, address, optional phone number, email, username and password). The account and a student profile are created **inactive**, and the student is **not in a class** yet.
+2. An administrator opens **Users**, sees the registration marked "Awaiting approval", and approves it by choosing a class. The details the student entered are filled in already and can be corrected. This activates the account and the profile, and the student receives an email.
+3. **Rejecting a registration deletes the account and the profile** and the student receives an email saying the registration was not approved. They can register again.
 
-Teachers and administrators are created by an administrator under **Users**. A student created that way gets an active, empty profile.
+Teachers and administrators are created by an administrator under **Users**. A student created that way gets an active profile straight away, in the class the administrator picked (the class is optional).
 
 ### Marks
 
@@ -117,6 +128,29 @@ flowchart LR
 
 There is at most one application per student, exam and subject.
 
+### Notices
+
+An administrator posts a notice with a title (up to 150 characters), a message (up to 2000 characters),
+an **audience** (Everyone, Students or Teachers) and optionally one **class**. Everyone sees the
+notices meant for them, newest first:
+
+- **Students** see notices for Everyone or Students that are for all classes or for their own class.
+- **Teachers** see notices for Everyone or Teachers that are for all classes or for a class they are assigned to.
+- **Administrators** see all notices and can delete them.
+
+Posting a notice does not send an email.
+
+### Email notifications
+
+| When | Who gets an email |
+| --- | --- |
+| An administrator approves or rejects a registration | The student |
+| Every day, if registrations or re-exam applications have waited more than 2 days | Every active administrator |
+| Every day, if marks have been rejected for more than 3 days without being corrected | The teacher who entered them |
+
+Emails are sent in the background and are optional. Without an email provider configured, the
+message is written to the API log instead (see [Background jobs, email and logging](#background-jobs-email-and-logging)).
+
 ### Academic setup order
 
 1. Create **classes** and **subjects**.
@@ -136,11 +170,15 @@ result is at least 40%. If not, the screen shows the server's explanation.
 
 | Part | Technology |
 | --- | --- |
-| API | ASP.NET Core (.NET 9), MediatR (commands and queries), FluentValidation, Entity Framework Core, Serilog |
+| API | ASP.NET Core (.NET 9), MediatR (commands and queries), FluentValidation, Entity Framework Core, Serilog, BCrypt for password hashing |
 | Authentication | JWT access tokens and rotating refresh tokens |
 | Database | PostgreSQL through Npgsql. Migrations are applied automatically at startup |
-| Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query |
-| API docs | Swagger UI (in Development) |
+| Background jobs | Hangfire with PostgreSQL storage (same database). Runs the email and cleanup jobs |
+| Email | [Brevo](https://www.brevo.com/) transactional email API. Optional: without it, emails are logged |
+| Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, Motion (animations), Lucide icons, Oxlint |
+| API docs and tools | Swagger UI and the Hangfire dashboard (Development only) |
+| Hosting | Dockerfile, Docker Compose, Render, Vercel, Neon (see [Deploying](#deploying)) |
+| CI | GitHub Actions builds the API and the frontend on every push and pull request |
 
 ## Architecture
 
@@ -154,8 +192,8 @@ Web  ->  Application  ->  Domain
 
 - **Domain**: entities and enums. No dependencies.
 - **Application**: one MediatR command or query per use case, with its handler, validator and DTOs. Talks to the database through `IApplicationDbContext`.
-- **Infrastructure**: Entity Framework Core context, entity configurations, migrations, background services.
-- **Web**: controllers (thin: they only send a request to MediatR), authentication, CORS, error handling, logging, startup.
+- **Infrastructure**: Entity Framework Core context, entity configurations, migrations, the database seeder, Hangfire background jobs and the email sender.
+- **Web**: controllers (thin: they only send a request to MediatR), authentication, CORS, error handling, access logging, startup.
 
 **Every API response has the same envelope:**
 
@@ -173,20 +211,24 @@ Failures have `"status": false` and a readable `message`. Paged lists put `{ ite
 ## Project structure
 
 ```
-StudentManagement.sln
-StudentManagement.Domain/          Entities and enums
+Student Management System.sln
+StudentManagement.Domain/          Entities, enums, role-name constants
 StudentManagement.Application/     Use cases (Features/), DTOs, validators, interfaces
-StudentManagement.Infrastructure/  EF Core context, configurations, migrations, background services
+StudentManagement.Infrastructure/  EF Core context, configurations, migrations, seeder,
+                                   Hangfire jobs (BackgroundJobs/), email senders (Services/)
 StudentManagement.Web/             Controllers, Program.cs, middleware, appsettings, *.http test files
+docs/                              Deployment guides
+Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml   Deployment and CI
 frontend/
   src/lib/                         API client, token storage, hooks, types, formatting, validation
-  src/ui/                          Buttons, forms, modal, data table, toasts
+  src/ui/                          Buttons, forms, modal, drawer, data table, toasts, command palette, theme
   src/auth/                        Login state and route guards
-  src/layout/                      App shell and navigation
+  src/layout/                      App shell (sidebar, top bar, attention bell) and navigation
   src/components/                  Pieces shared by several screens
   src/pages/admin/                 Administrator screens
   src/pages/teacher/               Teacher screens
   src/pages/student/               Student screens
+  src/pages/                       Login, register and the notices page (shared by all roles)
   src/pages/registry.tsx           Maps every route to its screen
 ```
 
@@ -194,9 +236,10 @@ frontend/
 
 | Entity | Purpose |
 | --- | --- |
-| `User` | A login account: username, email, password hash, role (Admin, Teacher, Student), active flag |
-| `Student` | The profile of a Student user: names, number, date of birth, gender, address, class |
-| `Teacher` | The profile of a Teacher user: names, employee number, phone (unique), gender |
+| `Role` | Lookup table of the three roles (Admin, Teacher, Student). Every user points to one |
+| `User` | A login account: username, email, password hash, role, active flag |
+| `Student` | The profile of a Student user: names, number, date of birth, gender, address, class. The date of birth, gender and class can be empty |
+| `Teacher` | The profile of a Teacher user: names, employee number, phone (unique), gender (optional) |
 | `SchoolClass` | A class in an academic year. The name is unique within a year |
 | `Subject` | A subject with a unique code |
 | `ClassSubject` | Links a subject to a class |
@@ -206,10 +249,13 @@ frontend/
 | `MarkApproval` | The review history of a mark (decision and comment) |
 | `ReExamApplication` | A student's request for a re-exam, with the reason and the decision |
 | `StudentPromotion` | A move from one class to another for an academic year |
+| `Notice` | An announcement: title, message, audience, optional class, who posted it and when |
 | `RefreshToken` | Refresh tokens for login sessions (revoked when used or on logout) |
 | `AccessLog` | A record of requests to the API |
 
-Enums: `UserRole` (Admin, Teacher, Student), `Gender` (Male, Female, Other), `MarkStatus` (Draft, Submitted, Approved, Rejected), `ReExamStatus` (Pending, Approved, Rejected, Completed), `PromotionStatus` (Pending, Approved, Rejected).
+Hangfire also creates its own tables (in a `hangfire` schema) in the same database.
+
+Enums: `UserRole` (Admin, Student, Teacher), `NoticeAudience` (Everyone, Students, Teachers), `Gender` (Male, Female, Other), `MarkStatus` (Draft, Submitted, Approved, Rejected), `ReExamStatus` (Pending, Approved, Rejected, Completed), `PromotionStatus` (Pending, Approved, Rejected).
 
 ## Getting started
 
@@ -242,8 +288,11 @@ Enums: `UserRole` (Admin, Teacher, Student), `Gender` (Male, Female, Other), `Ma
    - API: <http://localhost:5280>
    - Swagger (Development only): <http://localhost:5280/swagger>
    - Health check: <http://localhost:5280/health>
+   - Hangfire dashboard (Development only): <http://localhost:5280/hangfire>
 
-On the first start the API creates the database tables and the administrator account (username `admin` unless you set `Seed:AdminUsername`).
+On the first start the API creates the database tables (including the ones Hangfire needs) and the administrator account (username `admin` unless you set `Seed:AdminUsername`).
+
+Email is optional while developing. Without `Email:ApiKey` the API logs each email instead of sending it, so you can read the text in the console. To send real emails, see [Configuration reference](#configuration-reference).
 
 > **The administrator is created only once**, when no administrator exists. Changing `Seed:AdminPassword`
 > later does **not** change an existing password. To start over, delete the administrator row in the
@@ -283,6 +332,7 @@ Log in as the administrator and work in this order:
 3. **Academic setup**: link subjects to classes, then assign teachers.
 4. **Users**: approve each student registration and choose their class.
 5. **Exams**: create an exam for a class. The teacher can now enter marks.
+6. **Notices** (optional): post a welcome message for students and teachers.
 
 ### Useful commands
 
@@ -316,6 +366,7 @@ Deployment files in this repository:
 | `frontend/Dockerfile`, `frontend/Caddyfile` | Build the website and serve it with automatic HTTPS (used by Docker Compose) |
 | `frontend/vercel.json`, `frontend/public/_redirects` | Make page refreshes work on Vercel, Netlify and Cloudflare Pages |
 | `.github/workflows/ci.yml` | Builds the API and the website on every push, so build problems show up before a deployment |
+| `neon.ts`, root `package.json` | Neon CLI settings (database branches expire after 7 days unless they are the default branch). Not needed to run the app |
 
 ## Configuration reference
 
@@ -332,6 +383,8 @@ Deployment files in this repository:
 | `Seed:AdminUsername` | First administrator's username. Default `admin` |
 | `Seed:AdminEmail` | First administrator's email. Default `admin@school.com` |
 | `Seed:AdminPassword` | First administrator's password. **Required** until an administrator exists |
+| `Email:ApiKey` | [Brevo](https://www.brevo.com/) API key. Optional: when empty, emails are only written to the log |
+| `Email:From` | Sender address for emails. Must be a sender you verified in Brevo. Required when `Email:ApiKey` is set |
 | `Serilog:*` | Logging. Console and a daily rolling file `logs/log-.txt` (14 files kept) |
 
 In development, set secrets with `dotnet user-secrets`. On a server, use environment variables with a double underscore instead of the colon:
@@ -341,7 +394,11 @@ ConnectionStrings__DefaultConnection=...
 Jwt__Key=...
 Seed__AdminPassword=...
 Cors__AllowedOrigins__0=https://your-frontend-address
+Email__ApiKey=...
+Email__From=school@example.com
 ```
+
+`docker-compose.yml` and `render.yaml` do not set the `Email__*` values. Add them to the `api` service (Compose) or the service's environment (Render) if you want real emails.
 
 ### Frontend
 
@@ -361,6 +418,8 @@ Cors__AllowedOrigins__0=https://your-frontend-address
 | Enter re-exam marks | | Yes | |
 | See own results, subjects, promotions | | | Yes |
 | Apply for a re-exam | | | Yes |
+| Post and delete notices | Yes | | |
+| Read notices | All | Meant for teachers (and their classes) | Meant for students (and their class) |
 | Edit own profile | | Yes | Yes |
 | Change own password | Yes | Yes | Yes |
 
@@ -372,7 +431,7 @@ All paths start with `/api`. Everything except `register`, `login` and `refresh-
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/auth/register` | A student registers (the account stays inactive until approved) |
+| POST | `/auth/register` | A student registers with their details (the account stays inactive until approved) |
 | POST | `/auth/login` | Log in, returns an access token and a refresh token |
 | POST | `/auth/refresh-token` | Exchange a refresh token for new tokens |
 | POST | `/auth/logout` | Revoke a refresh token |
@@ -382,11 +441,11 @@ All paths start with `/api`. Everything except `register`, `login` and `refresh-
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/user` | List users (`role`, `isActive`, `search`). Each user has `hasProfile` |
+| GET | `/user` | List users (`role`, `isActive`, `search`, `pendingApproval`). Each user has `hasProfile` and `isPendingApproval` |
 | GET, POST | `/user`, `/user/{id}` | Read or create a user |
 | PUT | `/user/{id}/activate`, `/deactivate` | Activate or deactivate |
 | PUT | `/user/{id}/reset-password` | Set a new password |
-| PUT | `/user/{id}/approve` | Approve or reject a student registration |
+| PUT | `/user/{id}/approve` | Approve (needs a class) or reject a student registration. Rejecting deletes the account. Both send an email |
 | GET | `/student`, `/student/{id}` | List (`schoolClassId`, `isActive`, `search`) or read a student |
 | PUT | `/student/{id}`, `/student/{id}/activate`, `/deactivate` | Edit, activate, deactivate |
 | GET | `/teacher`, `/teacher/{id}` | List (`isActive`, `search`) or read a teacher |
@@ -406,6 +465,8 @@ All paths start with `/api`. Everything except `register`, `login` and `refresh-
 | PUT | `/admin/re-exams/{applicationId}/review` | Approve or reject an application |
 | PUT | `/admin/re-exams/{markId}/publish` | Publish an approved re-exam mark (the id is the **mark** id) |
 | GET, POST | `/promotion` | List (`studentId`, `status`) or create a promotion |
+| POST | `/notice` | Post a notice (`title`, `message`, `audience`, optional `schoolClassId`) |
+| DELETE | `/notice/{id}` | Delete a notice |
 
 ### Teacher
 
@@ -423,6 +484,14 @@ All paths start with `/api`. Everything except `register`, `login` and `refresh-
 | PUT | `/teacher/marks/{markId}/submit` | Submit a draft mark |
 | GET | `/teacher/re-exams` | Approved re-exam applications waiting for a mark |
 | POST | `/teacher/re-exams/{applicationId}/marks` | Enter the re-exam mark |
+
+### Notices (all roles)
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/notice` | Notices the logged-in user may see, newest first (paged). Admins see all of them |
+
+Posting and deleting are listed under Administrator.
 
 ### Student
 
@@ -447,21 +516,37 @@ The `.http` files in `StudentManagement.Web` contain ready-made example requests
 - **Reading data**: `usePaged` (paged lists), `useList` (plain lists) and `useItem` (one record) from `src/lib/hooks.ts`. Query keys are `[apiPath, params]`.
 - **Saving data**: `useApiMutation` runs a save, shows a toast, and refreshes every cached list whose path starts with one of the paths you pass in `invalidate`.
 - **Building blocks**: `src/ui` has buttons, form fields, modals, confirm dialogs, tables with paging, and toasts. Every list handles loading, error and empty states.
+- **Shell**: `src/layout/AppShell.tsx` holds the sidebar, the top bar, the theme switch, the attention bell (`useAttention.ts`, the counts of things waiting for the user) and the `Ctrl+K` command palette (`src/ui/CommandPalette.tsx`).
+- **Theme**: `src/ui/theme.tsx` switches a `dark` class on the page. Colours are CSS variables in `src/index.css`. The choice is saved in the browser as `sms-theme`.
 - **Conventions**: TypeScript strict, `import type` for types, no enums, no extra UI or form libraries, 4-space indent, double quotes, one component per file.
 
 ## Security notes
 
 - Passwords are stored as hashes. New passwords need at least 8 characters with an uppercase letter, a lowercase letter and a number.
 - Access tokens are short-lived (15 minutes by default). Refresh tokens are single-use: each refresh revokes the old token and issues a new one, and logout revokes it.
+- The API checks on every request that the user is still active, so deactivating an account stops it immediately, even with a valid token.
 - Controllers are protected by role. The server checks ownership too: a teacher can only edit their own profile and marks, and a student only their own profile.
 - CORS only allows the origins in `Cors:AllowedOrigins`.
 - Secrets (database password, JWT key, admin password) are never kept in `appsettings.json`. Use user-secrets or environment variables.
+- The Hangfire dashboard is only enabled in Development. Do not expose it in production without adding authorization.
 - Use HTTPS in production. The frontend stores its tokens in the browser, so serve it over HTTPS only.
 
-## Background jobs and logging
+## Background jobs, email and logging
 
-- **Access log**: requests to `/api` are recorded in the `AccessLogs` table. A daily job deletes rows older than 90 days.
-- **Refresh token cleanup**: a job runs every hour and removes tokens that are no longer needed.
+Background work runs with Hangfire, which stores its jobs in the same PostgreSQL database and runs
+2 workers inside the API process. Schedules use UTC.
+
+| Job | When | What it does |
+| --- | --- | --- |
+| Account decision email | When an administrator approves or rejects a registration | Emails the student |
+| Admin digest | Daily at 03:15 | Emails every active administrator the number of registrations and re-exam applications waiting more than 2 days (nothing is sent when there are none) |
+| Teacher digest | Daily at 03:15 | Emails each teacher the number of their rejected marks waiting more than 3 days |
+| Refresh token cleanup | Every hour | Removes expired refresh tokens |
+| Access log cleanup | Daily at 06:15 | Deletes access log rows older than 90 days |
+
+- **Email**: with `Email:ApiKey` set, emails go out through Brevo. Without it, each email is written to the log at information level (recipient, subject and text). A failed send is retried by Hangfire.
+- **Dashboard**: in Development, open <http://localhost:5280/hangfire> to see queued, running and failed jobs.
+- **Access log**: requests to `/api` are recorded in the `AccessLogs` table.
 - **Logs**: Serilog writes to the console and to `logs/log-<date>.txt` (14 days kept). Requests that fail with a server error are logged at error level. Read these first when you see "Something went wrong on the server".
 
 ## Troubleshooting
@@ -477,11 +562,15 @@ The `.http` files in `StudentManagement.Web` contain ready-made example requests
 | "Username or password incorrect" for the admin | The admin password is only set when the account is first created. See the note under "Run the API" |
 | "Something went wrong on the server" | The API threw an error. Read the API console or `logs/log-*.txt` for the real reason |
 | Requests fail with a CORS error | Add the frontend address to `Cors:AllowedOrigins` and restart the API |
+| Students do not receive emails | Check that `Email:ApiKey` and `Email:From` are set and that the sender is verified in Brevo. Look for failed jobs in the Hangfire dashboard (Development) or in the API log |
+| No emails and the log shows `Email to ...` lines | `Email:ApiKey` is empty, so emails are only logged. Set it to send real emails |
 | Opening `http://localhost:5280` shows a browser error page | That is normal. The API has no page at its root. Use `/swagger` or the frontend at port 5173 |
 
 ## Known limitations
 
 - Dropdowns on the admin and teacher screens load up to 100 classes, subjects, exams or teachers.
-- Rejecting a student registration records nothing: the account stays inactive and keeps showing as awaiting approval.
-- Only the screens listed above exist. There is no email sending (password resets are done by an administrator), no bulk import, and no report export.
-- The test coverage is minimal. The `.http` files are manual API checks.
+- Rejecting a student registration deletes the account for good. There is no record of the rejection.
+- Emails are sent only for registration decisions and the two daily digests. There is no self-service password reset (an administrator resets passwords), and posting a notice does not send an email.
+- The digests repeat every day while something is still waiting.
+- There is no bulk import and no report export.
+- There are no automated tests. The `.http` files in `StudentManagement.Web` are manual API checks, and CI only checks that the API and the frontend build.
