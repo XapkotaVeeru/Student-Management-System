@@ -354,6 +354,20 @@ namespace StudentManagement.Infrastructure.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("StudentManagement.Domain.Entities.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Role");
+                });
+
             modelBuilder.Entity("StudentManagement.Domain.Entities.SchoolClass", b =>
                 {
                     b.Property<int>("Id")
@@ -660,10 +674,9 @@ namespace StudentManagement.Infrastructure.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UserRole")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<int>("UserRole")
+                        .HasColumnType("integer")
+                        .HasColumnName("RoleId");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -674,6 +687,8 @@ namespace StudentManagement.Infrastructure.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("UserRole");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -872,6 +887,22 @@ namespace StudentManagement.Infrastructure.Migrations
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("StudentManagement.Domain.Entities.User", b =>
+                {
+                    b.HasOne("StudentManagement.Domain.Entities.Role", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("UserRole")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("StudentManagement.Domain.Entities.Role", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

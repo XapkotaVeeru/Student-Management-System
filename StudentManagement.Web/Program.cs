@@ -184,38 +184,7 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<StudentManagementDbContext>();
-    var passwordService = scope.ServiceProvider.GetRequiredService<PasswordService>();
-
-    await dbContext.Database.MigrateAsync();
-
-    var adminExists = await dbContext.Users.AnyAsync(x => x.UserRole == UserRole.Admin);
-
-    if (!adminExists)
-    {
-        var adminPassword = builder.Configuration["Seed:AdminPassword"];
-
-        if (string.IsNullOrWhiteSpace(adminPassword))
-        {
-            throw new InvalidOperationException(
-                "No admin exists and Seed:AdminPassword is not set. " +
-                "Set it with user-secrets (development) or the Seed__AdminPassword environment variable.");
-        }
-
-        var admin = new User
-        {
-            Username = builder.Configuration["Seed:AdminUsername"] ?? "admin",
-            Email = builder.Configuration["Seed:AdminEmail"] ?? "admin@school.com",
-            PasswordHash = passwordService.HashPassword(adminPassword),
-            UserRole = UserRole.Admin,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
-        };
-
-        dbContext.Users.Add(admin);
-        await dbContext.SaveChangesAsync();
-    }
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.UseForwardedHeaders();

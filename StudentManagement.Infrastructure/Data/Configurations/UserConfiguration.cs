@@ -17,13 +17,16 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         user.HasIndex(x => x.Email).IsUnique();
         
         user.Property(x => x.PasswordHash).IsRequired().HasMaxLength(255);
-        
-        user.Property(x=>x.UserRole).IsRequired().HasConversion<string>().HasMaxLength(50);
+
+        user.Property(x => x.UserRole).HasColumnName("RoleId").IsRequired();
         
         user.Property(x => x.CreatedAt).IsRequired();
         
         user.Property(x => x.UpdatedAt).IsRequired();
         
         user.Property(x => x.IsActive).IsRequired();
+        
+        user.HasOne(x => x.Role).WithMany(r => r.Users).
+            HasForeignKey(x => x.UserRole).OnDelete(DeleteBehavior.Restrict);
     }
 }
