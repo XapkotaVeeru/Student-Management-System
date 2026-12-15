@@ -12,7 +12,7 @@ using StudentManagement.Infrastructure.Data;
 namespace StudentManagement.Infrastructure.Migrations
 {
     [DbContext(typeof(StudentManagementDbContext))]
-    [Migration("20261215084830_AddRolesTable")]
+    [Migration("20261215085301_AddRolesTable")]
     partial class AddRolesTable
     {
         /// <inheritdoc />
@@ -364,11 +364,32 @@ namespace StudentManagement.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Role");
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Student"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Teacher"
+                        });
                 });
 
             modelBuilder.Entity("StudentManagement.Domain.Entities.SchoolClass", b =>

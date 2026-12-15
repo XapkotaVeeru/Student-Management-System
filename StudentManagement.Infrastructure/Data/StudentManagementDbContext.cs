@@ -25,6 +25,7 @@ public class StudentManagementDbContext :DbContext, IApplicationDbContext
     public DbSet<TeacherAssignment> TeacherAssignments { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Notice> Notices { get; set; }
+    public DbSet<Role> Roles { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder builder)
