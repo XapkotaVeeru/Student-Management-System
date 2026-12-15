@@ -20,7 +20,8 @@ public class AccessLogMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!context.Request.Path.StartsWithSegments("/api"))
+        if (!context.Request.Path.StartsWithSegments("/api") ||
+            HttpMethods.IsOptions(context.Request.Method))
         {
             await _next(context);
             return;
