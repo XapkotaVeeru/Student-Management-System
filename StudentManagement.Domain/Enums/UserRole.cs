@@ -2,7 +2,7 @@ namespace StudentManagement.Domain.Enums;
 
 public enum UserRole
 {
-    Admin,
-    Student,
-    Teacher
+    Admin = 1,
+    Student = 2,
+    Teacher = 3
 }
