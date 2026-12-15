@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Assignments;
@@ -24,7 +25,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpPost("teacher")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> CreateTeacherAssignment(CreateTeacherAssignmentDto dto,
         CancellationToken cancellationToken)
     {
@@ -41,7 +42,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpDelete("teacher/{id}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> DeleteTeacherAssignment(int id, CancellationToken cancellationToken)
     {
         var command = new DeleteTeacherAssignmentCommand(id);
@@ -57,7 +58,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpGet("teacher")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetTeacherAssignments(int? teacherId, int? classId,
         CancellationToken cancellationToken)
     {
@@ -67,7 +68,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpPost("class-subject")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> CreateClassSubject(CreateClassSubjectDto dto,
         CancellationToken cancellationToken)
     {
@@ -82,7 +83,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpGet("class-subject")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetClassSubjects(int? classId, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetClassSubjectsQuery(classId), cancellationToken);
@@ -91,7 +92,7 @@ public class AssignmentController : ControllerBase
     }
 
     [HttpDelete("class-subject/{id}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> DeleteClassSubject(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new DeleteClassSubjectCommand(id), cancellationToken);

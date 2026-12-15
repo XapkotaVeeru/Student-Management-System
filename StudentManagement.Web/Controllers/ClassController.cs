@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Classes;
@@ -13,7 +14,7 @@ namespace Student_Management_System.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = RoleNames.Admin)]
 public class ClassController : ControllerBase
 {
     private readonly IMediator _mediator;

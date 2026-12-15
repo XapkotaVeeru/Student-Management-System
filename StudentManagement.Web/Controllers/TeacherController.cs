@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Marks;
@@ -35,7 +36,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpPost("exams/{examId}/marks")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> EnterMark(
         int examId,
         EnterMarkDto dto,
@@ -57,7 +58,7 @@ public class TeacherController : ControllerBase
 
     
     [HttpPut("marks/{markId}/submit")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> SubmitMark(
         int markId,
         CancellationToken cancellationToken)
@@ -78,7 +79,7 @@ public class TeacherController : ControllerBase
 
     
     [HttpPost("re-exams/{applicationId}/marks")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> EnterReExamMark(
         int applicationId,
         EnterReExamMarkDto dto,
@@ -103,7 +104,7 @@ public class TeacherController : ControllerBase
     
     
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Teacher")]
+    [Authorize(Roles = RoleNames.AdminOrTeacher)]
     public async Task<IActionResult> UpdateTeacher(int id, UpdateTeacherDto dto, CancellationToken cancellationToken)
     {
         var command = new UpdateTeacherCommand(id, dto);
@@ -119,7 +120,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpGet("me")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetMyProfile(CancellationToken cancellationToken)
     {
         var query = new GetMyTeacherProfileQuery();
@@ -136,7 +137,7 @@ public class TeacherController : ControllerBase
     
     
     [HttpGet("subjects")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetMySubjects([FromQuery] int? classId, CancellationToken cancellationToken)
     {
         var query = new GetMySubjectsQuery { ClassId = classId };
@@ -147,7 +148,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpGet("classes")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetMyClasses(CancellationToken cancellationToken)
     {
         var query = new GetMyClassesQuery();
@@ -158,7 +159,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpPut("{id}/deactivate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> DeactivateTeacher(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new DeactivateTeacherCommand(id), cancellationToken);
@@ -172,7 +173,7 @@ public class TeacherController : ControllerBase
     }
 
     [HttpPut("{id}/activate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> ActivateTeacher(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new ActivateTeacherCommand(id), cancellationToken);
@@ -186,7 +187,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetTeachers(
         [FromQuery] bool? isActive,
         [FromQuery] string? search,
@@ -201,7 +202,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpPut("marks/{markId}")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> UpdateMark(int markId, UpdateMarkDto dto, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new UpdateMarkCommand(markId, dto), 
@@ -214,7 +215,7 @@ public class TeacherController : ControllerBase
     }
     
     [HttpGet("classes/{classId:int}/students")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetClassStudents(int classId, string? search, int? page, int? pageSize,
         CancellationToken cancellationToken)
     {
@@ -230,7 +231,7 @@ public class TeacherController : ControllerBase
     }
 
     [HttpGet("re-exams")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetApprovedReExams(int? page, int? pageSize,
         CancellationToken cancellationToken)
     {
@@ -245,7 +246,7 @@ public class TeacherController : ControllerBase
     }
 
     [HttpGet("marks")]
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Roles = RoleNames.Teacher)]
     public async Task<IActionResult> GetMyMarks(int? examId, MarkStatus? status, bool? isReExam,
         int? page, int? pageSize, CancellationToken cancellationToken)
     {
@@ -261,7 +262,7 @@ public class TeacherController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetTeacherById(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetTeacherByIdQuery(id), cancellationToken);

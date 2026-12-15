@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.ReExam;
@@ -30,7 +31,7 @@ public class StudentController : ControllerBase
     }
 
     [HttpGet("me")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> GetMyProfile(
         CancellationToken cancellationToken)
     {
@@ -47,7 +48,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpGet("subjects")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> GetMySubjects(
         CancellationToken cancellationToken)
     {
@@ -64,7 +65,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpGet("results")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> GetMyResults(
         CancellationToken cancellationToken)
     {
@@ -81,7 +82,7 @@ public class StudentController : ControllerBase
     }
 
     [HttpPost("re-exams")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> ApplyForReExam(ApplyReExamDto dto, CancellationToken cancellationToken)
     {
         var command = new ApplyReExamCommand(dto);
@@ -97,7 +98,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Student")]
+    [Authorize(Roles = RoleNames.AdminOrStudent)]
     public async Task<IActionResult> UpdateStudent(int id, UpdateStudentDto dto, CancellationToken cancellationToken)
     {
         var command = new UpdateStudentCommand(id, dto);
@@ -112,7 +113,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpPut("{id}/deactivate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> DeactivateStudent(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new DeactivateStudentCommand(id), cancellationToken);
@@ -126,7 +127,7 @@ public class StudentController : ControllerBase
     }
 
     [HttpPut("{id}/activate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> ActivateStudent(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new ActivateStudentCommand(id), cancellationToken);
@@ -140,7 +141,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetStudents(
         [FromQuery] int? schoolClassId,
         [FromQuery] bool? isActive,
@@ -157,7 +158,7 @@ public class StudentController : ControllerBase
     }
     
     [HttpGet("re-exams")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> GetMyReExams(ReExamStatus? status, int? page, int? pageSize,
         CancellationToken cancellationToken)
     {
@@ -172,7 +173,7 @@ public class StudentController : ControllerBase
     }
 
     [HttpGet("promotions")]
-    [Authorize(Roles = "Student")]
+    [Authorize(Roles = RoleNames.Student)]
     public async Task<IActionResult> GetMyPromotions(int? page, int? pageSize,
         CancellationToken cancellationToken)
     {
@@ -187,7 +188,7 @@ public class StudentController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetStudentById(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetStudentByIdQuery(id), cancellationToken);

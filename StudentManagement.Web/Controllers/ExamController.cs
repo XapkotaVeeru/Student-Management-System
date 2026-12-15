@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Exams;
@@ -23,7 +24,7 @@ public class ExamController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> CreateExam(CreateExamDto dto, CancellationToken cancellationToken)
     {
         var command = new CreateExamCommand(dto);
@@ -39,7 +40,7 @@ public class ExamController : ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Roles = "Admin,Teacher,Student")]
+    [Authorize(Roles = RoleNames.Any)]
     public async Task<IActionResult> GetExams(int? schoolClassId, bool? isPublished, string? search,
         int? page, int? pageSize, CancellationToken cancellationToken)
     {
@@ -51,7 +52,7 @@ public class ExamController : ControllerBase
     }
     
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> UpdateExam(int id, UpdateExamDto dto, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new UpdateExamCommand(id, dto), cancellationToken);
@@ -65,7 +66,7 @@ public class ExamController : ControllerBase
     }
     
     [HttpPut("{id}/activate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> ActivateExam(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new SetExamActiveCommand
@@ -80,7 +81,7 @@ public class ExamController : ControllerBase
     }
 
     [HttpPut("{id}/deactivate")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> DeactivateExam(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send
@@ -95,7 +96,7 @@ public class ExamController : ControllerBase
     }
     
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetExamById(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetExamByIdQuery(id), cancellationToken);

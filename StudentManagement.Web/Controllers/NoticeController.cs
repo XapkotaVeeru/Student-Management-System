@@ -1,4 +1,5 @@
 using MediatR;
+using StudentManagement.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Application.DTOs.Notices;
@@ -19,7 +20,7 @@ public class NoticeController(IMediator mediator) : ControllerBase
         Ok(await mediator.Send(new GetNoticesQuery(page, pageSize), ct));
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Create(CreateNoticeDto dto, CancellationToken ct)
     {
         var result = await mediator.Send(new CreateNoticeCommand(dto), ct);
@@ -27,7 +28,7 @@ public class NoticeController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var result = await mediator.Send(new DeleteNoticeCommand(id), ct);
